@@ -1,0 +1,1870 @@
+
+import { useState } from 'react';
+import './AdminDashboard.css';
+
+const API_URL = 'http://10.232.95.15:3000/api';
+const LOW_STOCK_LIMIT = 10;
+
+const translations = {
+  English: {
+    dashboard: 'Dashboard',
+    medicines: 'Medicines',
+    orders: 'Orders',
+    reports: 'Sales Reports',
+    profile: 'My Profile',
+    settings: 'Settings',
+    about: 'About',
+    logout: 'Logout',
+    back: 'Back to Store',
+    welcome: 'Welcome back',
+    totalOrders: 'Total Orders',
+    pending: 'Pending Orders',
+    delivered: 'Delivered Orders',
+    orderValue: 'Order Value',
+    totalMedicines: 'Total Medicines',
+    recentOrders: 'Recent Orders',
+    medicineManagement: 'Medicine Management',
+    addMedicine: 'Add New Medicine',
+    editMedicine: 'Edit Medicine',
+    medicineName: 'Medicine name',
+    genericName: 'Generic name',
+    category: 'Category',
+    description: 'Description',
+    price: 'Price in ETB',
+    stock: 'Stock quantity',
+    imageUrl: 'Image URL (optional)',
+    prescription: 'Requires prescription',
+    save: 'Save Medicine',
+    update: 'Update Medicine',
+    cancel: 'Cancel',
+    search: 'Search medicines...',
+    available: 'Available Medicines',
+    customerOrders: 'Customer Orders',
+    customer: 'Customer',
+    phone: 'Phone',
+    address: 'Address',
+    total: 'Total',
+    status: 'Status',
+    orderedMedicines: 'Ordered Medicines',
+    noOrders: 'No orders found.',
+    noMedicines: 'No medicines found.',
+    uploadPhoto: 'Upload Profile Picture',
+    changePhoto: 'Change Picture',
+    name: 'Name',
+    email: 'Email',
+    role: 'Role',
+    language: 'Dashboard Language',
+    currency: 'Currency',
+    system: 'System',
+    saveSettings: 'Save Settings',
+    project: 'Project',
+    refresh: 'Refresh',
+    login: 'Login',
+    adminLogin: 'Administrator Login',
+    password: 'Password',
+    signIn: 'Sign in to manage your pharmacy',
+    signingIn: 'Signing in...',
+    edit: 'Edit',
+    delete: 'Delete',
+    actions: 'Actions',
+    inventory: 'Medicine Inventory',
+    profileInfo: 'Administrator Information',
+    chooseLanguage: 'Choose your preferred language',
+    aboutTitle: 'About Haramaya Pharmacy',
+    aboutText: 'An online medicine ordering and pharmacy management system.',
+    dashboardSubtitle: 'Here is what is happening in your pharmacy today.',
+    add: 'Add Medicine',
+    clear: 'Clear Form',
+    noImage: 'No profile picture selected',
+    quantity: 'Quantity'
+  },
+
+  'Afaan Oromo': {
+    dashboard: 'Gabatee Hojii',
+    medicines: 'Qorichoota',
+    orders: 'Ajajoota',
+    profile: 'Piroofaayilii Koo',
+    settings: 'Qindaa’ina',
+    about: 'Waa’ee',
+    logout: 'Ba’i',
+    back: 'Gara Daldalaatti Deebi’i',
+    welcome: 'Baga nagaan deebitan',
+    totalOrders: 'Ajajoota Waliigalaa',
+    pending: 'Ajajoota Eegan',
+    delivered: 'Ajajoota Geessan',
+    orderValue: 'Gatii Ajajoota',
+    totalMedicines: 'Qorichoota Waliigalaa',
+    recentOrders: 'Ajajoota Dhiyeenyaa',
+    medicineManagement: 'Bulchiinsa Qorichaa',
+    addMedicine: 'Qoricha Haaraa Dabali',
+    editMedicine: 'Qoricha Sirreessi',
+    medicineName: 'Maqaa qorichaa',
+    genericName: 'Maqaa waliigalaa',
+    category: 'Ramaddii',
+    description: 'Ibsa',
+    price: 'Gatii ETB',
+    stock: 'Baay’ina kuusaa',
+    imageUrl: 'URL suuraa (filannoo)',
+    prescription: 'Ajaja ogeessaa barbaada',
+    save: 'Qoricha Olkaa’i',
+    update: 'Qoricha Haaromsi',
+    cancel: 'Dhiisi',
+    search: 'Qoricha barbaadi...',
+    available: 'Qorichoota Jiran',
+    customerOrders: 'Ajajoota Maamiltootaa',
+    customer: 'Maamila',
+    phone: 'Bilbila',
+    address: 'Teessoo',
+    total: 'Waliigala',
+    status: 'Haala',
+    orderedMedicines: 'Qorichoota Ajajaman',
+    noOrders: 'Ajajni hin jiru.',
+    noMedicines: 'Qorichi hin jiru.',
+    uploadPhoto: 'Suuraa Piroofaayilii Olkaa’i',
+    changePhoto: 'Suuraa Jijjiiri',
+    name: 'Maqaa',
+    email: 'Imeelii',
+    role: 'Gahee',
+    language: 'Afaan Gabatee Hojii',
+    currency: 'Maallaqa',
+    system: 'Sirna',
+    saveSettings: 'Qindaa’ina Olkaa’i',
+    project: 'Pirojektii',
+    refresh: 'Haaromsi',
+    login: 'Seeni',
+    adminLogin: 'Seensa Bulchaa',
+    password: 'Jecha iccitii',
+    signIn: 'Mana qorichaa bulchuuf seeni',
+    signingIn: 'Seenaa jira...',
+    edit: 'Sirreessi',
+    delete: 'Haqi',
+    actions: 'Gochaalee',
+    inventory: 'Kuusaa Qorichaa',
+    profileInfo: 'Odeeffannoo Bulchaa',
+    chooseLanguage: 'Afaan barbaadde filadhu',
+    aboutTitle: 'Waa’ee Haramaya Pharmacy',
+    aboutText: 'Sirna ajaja qorichaa fi bulchiinsa mana qorichaa.',
+    dashboardSubtitle: 'Haala hojii mana qorichaa kee ilaali.',
+    add: 'Qoricha Dabali',
+    clear: 'Unka Qulqulleessi',
+    noImage: 'Suuraan piroofaayilii hin filatamne',
+    quantity: 'Baay’ina'
+  },
+
+  Amharic: {
+    dashboard: 'ዳሽቦርድ',
+    medicines: 'መድሃኒቶች',
+    orders: 'ትዕዛዞች',
+    profile: 'የእኔ መገለጫ',
+    settings: 'ቅንብሮች',
+    about: 'ስለ ፕሮጀክቱ',
+    logout: 'ውጣ',
+    back: 'ወደ መደብር ተመለስ',
+    welcome: 'እንኳን ደህና መጡ',
+    totalOrders: 'ጠቅላላ ትዕዛዞች',
+    pending: 'በመጠባበቅ ላይ',
+    delivered: 'የተላኩ ትዕዛዞች',
+    orderValue: 'የትዕዛዝ ዋጋ',
+    totalMedicines: 'ጠቅላላ መድሃኒቶች',
+    recentOrders: 'የቅርብ ጊዜ ትዕዛዞች',
+    medicineManagement: 'የመድሃኒት አስተዳደር',
+    addMedicine: 'አዲስ መድሃኒት ጨምር',
+    editMedicine: 'መድሃኒት አስተካክል',
+    medicineName: 'የመድሃኒት ስም',
+    genericName: 'አጠቃላይ ስም',
+    category: 'ምድብ',
+    description: 'መግለጫ',
+    price: 'ዋጋ በ ETB',
+    stock: 'የክምችት ብዛት',
+    imageUrl: 'የምስል URL (አማራጭ)',
+    prescription: 'የሐኪም ትእዛዝ ያስፈልጋል',
+    save: 'መድሃኒት አስቀምጥ',
+    update: 'መድሃኒት አዘምን',
+    cancel: 'ሰርዝ',
+    search: 'መድሃኒት ፈልግ...',
+    available: 'ያሉ መድሃኒቶች',
+    customerOrders: 'የደንበኞች ትዕዛዞች',
+    customer: 'ደንበኛ',
+    phone: 'ስልክ',
+    address: 'አድራሻ',
+    total: 'ጠቅላላ',
+    status: 'ሁኔታ',
+    orderedMedicines: 'የታዘዙ መድሃኒቶች',
+    noOrders: 'ምንም ትዕዛዝ የለም።',
+    noMedicines: 'ምንም መድሃኒት አልተገኘም።',
+    uploadPhoto: 'የመገለጫ ፎቶ ጫን',
+    changePhoto: 'ፎቶ ቀይር',
+    name: 'ስም',
+    email: 'ኢሜይል',
+    role: 'ሚና',
+    language: 'የዳሽቦርድ ቋንቋ',
+    currency: 'ምንዛሬ',
+    system: 'ስርዓት',
+    saveSettings: 'ቅንብሮችን አስቀምጥ',
+    project: 'ፕሮጀክት',
+    refresh: 'አድስ',
+    login: 'ግባ',
+    adminLogin: 'የአስተዳዳሪ መግቢያ',
+    password: 'የይለፍ ቃል',
+    signIn: 'ፋርማሲዎን ለማስተዳደር ይግቡ',
+    signingIn: 'በመግባት ላይ...',
+    edit: 'አስተካክል',
+    delete: 'ሰርዝ',
+    actions: 'ተግባራት',
+    inventory: 'የመድሃኒት ክምችት',
+    profileInfo: 'የአስተዳዳሪ መረጃ',
+    chooseLanguage: 'የሚፈልጉትን ቋንቋ ይምረጡ',
+    aboutTitle: 'ስለ ሀረማያ ፋርማሲ',
+    aboutText: 'የመድሃኒት ማዘዣ እና የፋርማሲ አስተዳደር ስርዓት።',
+    dashboardSubtitle: 'የፋርማሲዎን የዛሬ ሁኔታ ይመልከቱ።',
+    add: 'መድሃኒት ጨምር',
+    clear: 'ቅጹን አጽዳ',
+    noImage: 'የመገለጫ ፎቶ አልተመረጠም',
+    quantity: 'ብዛት'
+  },
+
+  Somali: {
+    dashboard: 'Bogga Maamulka',
+    medicines: 'Daawooyinka',
+    orders: 'Dalabaadka',
+    profile: 'Astaantayda',
+    settings: 'Dejinta',
+    about: 'Ku saabsan',
+    logout: 'Ka bax',
+    back: 'Ku noqo dukaanka',
+    welcome: 'Soo dhowow',
+    totalOrders: 'Wadarta Dalabaadka',
+    pending: 'Dalabaadka Sugaya',
+    delivered: 'Dalabaadka La Geeyay',
+    orderValue: 'Qiimaha Dalabaadka',
+    totalMedicines: 'Wadarta Daawooyinka',
+    recentOrders: 'Dalabaadyadii Ugu Dambeeyay',
+    medicineManagement: 'Maamulka Daawooyinka',
+    addMedicine: 'Ku dar Daawo Cusub',
+    editMedicine: 'Wax ka beddel Daawada',
+    medicineName: 'Magaca daawada',
+    genericName: 'Magaca guud',
+    category: 'Qaybta',
+    description: 'Sharaxaad',
+    price: 'Qiimaha ETB',
+    stock: 'Tirada kaydka',
+    imageUrl: 'URL sawirka (ikhtiyaari)',
+    prescription: 'Warqad dhakhtar ayaa loo baahan yahay',
+    save: 'Kaydi Daawada',
+    update: 'Cusboonaysii Daawada',
+    cancel: 'Jooji',
+    search: 'Raadi daawooyinka...',
+    available: 'Daawooyinka La Hayo',
+    customerOrders: 'Dalabaadka Macaamiisha',
+    customer: 'Macmiil',
+    phone: 'Telefoon',
+    address: 'Cinwaan',
+    total: 'Wadarta',
+    status: 'Xaalad',
+    orderedMedicines: 'Daawooyinka La Dalbaday',
+    noOrders: 'Dalabyo lama helin.',
+    noMedicines: 'Daawooyin lama helin.',
+    uploadPhoto: 'Soo geli Sawirka Profile-ka',
+    changePhoto: 'Beddel Sawirka',
+    name: 'Magac',
+    email: 'Iimayl',
+    role: 'Doorka',
+    language: 'Luqadda Dashboard-ka',
+    currency: 'Lacagta',
+    system: 'Nidaamka',
+    saveSettings: 'Kaydi Dejinta',
+    project: 'Mashruuca',
+    refresh: 'Cusboonaysii',
+    login: 'Gal',
+    adminLogin: 'Gelitaanka Maamulaha',
+    password: 'Furaha sirta',
+    signIn: 'Gal si aad u maamusho farmashiyaha',
+    signingIn: 'Wuu galayaa...',
+    edit: 'Wax ka beddel',
+    delete: 'Tirtir',
+    actions: 'Ficillo',
+    inventory: 'Kaydka Daawooyinka',
+    profileInfo: 'Macluumaadka Maamulaha',
+    chooseLanguage: 'Dooro luqadda aad rabto',
+    aboutTitle: 'Ku saabsan Haramaya Pharmacy',
+    aboutText: 'Nidaam dalbashada daawooyinka iyo maamulka farmashiyaha.',
+    dashboardSubtitle: 'Halkan ka eeg xaaladda farmashiyahaaga maanta.',
+    add: 'Ku dar Daawo',
+    clear: 'Nadiifi Foomka',
+    noImage: 'Sawir profile ah lama dooran',
+    quantity: 'Tirada'
+  },
+
+  Arabic: {
+    dashboard: 'لوحة التحكم',
+    medicines: 'الأدوية',
+    orders: 'الطلبات',
+    profile: 'ملفي الشخصي',
+    settings: 'الإعدادات',
+    about: 'حول النظام',
+    logout: 'تسجيل الخروج',
+    back: 'العودة إلى المتجر',
+    welcome: 'مرحباً بعودتك',
+    totalOrders: 'إجمالي الطلبات',
+    pending: 'الطلبات المعلقة',
+    delivered: 'الطلبات المسلمة',
+    orderValue: 'قيمة الطلبات',
+    totalMedicines: 'إجمالي الأدوية',
+    recentOrders: 'أحدث الطلبات',
+    medicineManagement: 'إدارة الأدوية',
+    addMedicine: 'إضافة دواء جديد',
+    editMedicine: 'تعديل الدواء',
+    medicineName: 'اسم الدواء',
+    genericName: 'الاسم العلمي',
+    category: 'الفئة',
+    description: 'الوصف',
+    price: 'السعر بالبر',
+    stock: 'كمية المخزون',
+    imageUrl: 'رابط الصورة (اختياري)',
+    prescription: 'يتطلب وصفة طبية',
+    save: 'حفظ الدواء',
+    update: 'تحديث الدواء',
+    cancel: 'إلغاء',
+    search: 'ابحث عن الأدوية...',
+    available: 'الأدوية المتوفرة',
+    customerOrders: 'طلبات العملاء',
+    customer: 'العميل',
+    phone: 'الهاتف',
+    address: 'العنوان',
+    total: 'الإجمالي',
+    status: 'الحالة',
+    orderedMedicines: 'الأدوية المطلوبة',
+    noOrders: 'لا توجد طلبات.',
+    noMedicines: 'لم يتم العثور على أدوية.',
+    uploadPhoto: 'تحميل صورة الملف الشخصي',
+    changePhoto: 'تغيير الصورة',
+    name: 'الاسم',
+    email: 'البريد الإلكتروني',
+    role: 'الدور',
+    language: 'لغة لوحة التحكم',
+    currency: 'العملة',
+    system: 'النظام',
+    saveSettings: 'حفظ الإعدادات',
+    project: 'المشروع',
+    refresh: 'تحديث',
+    login: 'دخول',
+    adminLogin: 'دخول المسؤول',
+    password: 'كلمة المرور',
+    signIn: 'سجل الدخول لإدارة الصيدلية',
+    signingIn: 'جارٍ تسجيل الدخول...',
+    edit: 'تعديل',
+    delete: 'حذف',
+    actions: 'الإجراءات',
+    inventory: 'مخزون الأدوية',
+    profileInfo: 'معلومات المسؤول',
+    chooseLanguage: 'اختر لغتك المفضلة',
+    aboutTitle: 'حول صيدلية هرمايا',
+    aboutText: 'نظام لطلب الأدوية وإدارة الصيدلية عبر الإنترنت.',
+    dashboardSubtitle: 'إليك حالة الصيدلية اليوم.',
+    add: 'إضافة دواء',
+    clear: 'مسح النموذج',
+    noImage: 'لم يتم اختيار صورة',
+    quantity: 'الكمية'
+  }
+};
+
+const initialMedicineForm = {
+  name: '',
+  generic_name: '',
+  category: '',
+  description: '',
+  price_etb: '',
+  stock_quantity: '',
+  image_url: '',
+  requires_prescription: false
+};
+
+function AdminDashboard({ onBack }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [token, setToken] = useState('');
+  const [adminName, setAdminName] = useState('');
+  const [adminRole, setAdminRole] = useState('');
+
+  const [orders, setOrders] = useState([]);
+  const [medicines, setMedicines] = useState([]);
+
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState('success');
+
+  const [editingId, setEditingId] = useState(null);
+  const [language, setLanguage] = useState('English');
+  const [activePage, setActivePage] = useState('Dashboard');
+
+  const [profilePicture, setProfilePicture] = useState('');
+  const [medicineSearch, setMedicineSearch] = useState('');
+  const [prescriptionPreview, setPrescriptionPreview] = useState('');
+  const [prescriptionNotes, setPrescriptionNotes] = useState({});
+  const [prescriptionBusyId, setPrescriptionBusyId] = useState(null);
+
+  const [medicineForm, setMedicineForm] = useState({
+    ...initialMedicineForm
+  });
+
+  const t = translations[language] || translations.English;
+  const isArabic = language === 'Arabic';
+
+ 
+const statuses = [
+  'Pending',
+  'Confirmed',
+  'Processing',
+  'Delivered',
+  'Cancelled'
+];
+
+  const pendingOrders = orders.filter(
+    order => order.order_status === 'Pending'
+  ).length;
+
+  const deliveredOrders = orders.filter(
+    order => order.order_status === 'Delivered'
+  ).length;
+
+  const confirmedOrders = orders.filter(order => order.order_status === 'Confirmed').length;
+  const processingOrders = orders.filter(order => order.order_status === 'Processing').length;
+  const cancelledOrders = orders.filter(order => order.order_status === 'Cancelled').length;
+
+  const totalSales = orders
+    .filter(order => order.order_status !== 'Cancelled')
+    .reduce(
+      (total, order) => total + Number(order.total_amount || 0),
+      0
+    );
+
+  // REPORT ANALYTICS: cancelled orders are excluded from sales and best sellers.
+  const bestSellingMedicines = Object.values(
+    orders
+      .filter(order => order.order_status !== 'Cancelled')
+      .reduce((summary, order) => {
+        (order.items || []).forEach(item => {
+          const id = item.product_id || item.name || item.product_name || 'unknown';
+          if (!summary[id]) {
+            summary[id] = {
+              id,
+              name: item.product_name || item.name || 'Medicine',
+              quantity: 0,
+              revenue: 0
+            };
+          }
+          const quantity = Number(item.quantity || 0);
+          summary[id].quantity += quantity;
+          summary[id].revenue += quantity * Number(item.unit_price || 0);
+        });
+        return summary;
+      }, {})
+  ).sort((a, b) => b.quantity - a.quantity);
+
+  const statusSummary = [
+    { label: 'Pending', count: pendingOrders },
+    { label: 'Confirmed', count: confirmedOrders },
+    { label: 'Processing', count: processingOrders },
+    { label: 'Delivered', count: deliveredOrders },
+    { label: 'Cancelled', count: cancelledOrders }
+  ];
+
+  // INVENTORY ALERTS: medicines with 10 or fewer units need attention.
+  const lowStockMedicines = medicines.filter(medicine => {
+    const quantity = Number(medicine.stock_quantity || 0);
+    return quantity > 0 && quantity <= LOW_STOCK_LIMIT;
+  });
+
+  const outOfStockMedicines = medicines.filter(
+    medicine => Number(medicine.stock_quantity || 0) <= 0
+  );
+
+  const normalStockCount = medicines.filter(
+    medicine => Number(medicine.stock_quantity || 0) > LOW_STOCK_LIMIT
+  ).length;
+
+  const totalInventoryAlerts = lowStockMedicines.length + outOfStockMedicines.length;
+
+  const filteredMedicines = medicines.filter(medicine => {
+    const searchText = medicineSearch.toLowerCase();
+
+    return (
+      (medicine.name || '').toLowerCase().includes(searchText) ||
+      (medicine.generic_name || '').toLowerCase().includes(searchText) ||
+      (medicine.category || '').toLowerCase().includes(searchText)
+    );
+  });
+
+  function showMessage(text, type = 'success') {
+    setMessage(text);
+    setMessageType(type);
+  }
+
+  // LOGIN
+  async function login(e) {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    try {
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed');
+      }
+
+      if (!data.user || !data.token) {
+        throw new Error('Invalid login response from server.');
+      }
+
+      if (!['admin', 'pharmacist'].includes(data.user.role)) {
+        throw new Error('Admin or pharmacist account required.');
+      }
+
+      setToken(data.token);
+      setAdminName(
+        data.user.full_name || data.user.name || 'Administrator'
+      );
+      setAdminRole(data.user.role);
+      setActivePage('Dashboard');
+
+      await Promise.all([
+        loadOrders(data.token),
+        loadMedicines()
+      ]);
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // LOGOUT
+  function logout() {
+    setToken('');
+    setEmail('');
+    setPassword('');
+    setAdminName('');
+    setAdminRole('');
+    setOrders([]);
+    setMedicines([]);
+    setEditingId(null);
+    setMedicineForm({ ...initialMedicineForm });
+    setActivePage('Dashboard');
+    setMessage('');
+  }
+
+  // LOAD ORDERS
+  async function loadOrders(authToken = token) {
+    try {
+      const response = await fetch(`${API_URL}/orders`, {
+        headers: {
+          Authorization: `Bearer ${authToken}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not load orders');
+      }
+
+      setOrders(
+        Array.isArray(data) ? data : data.orders || []
+      );
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // LOAD MEDICINES
+  async function loadMedicines() {
+    try {
+      const response = await fetch(`${API_URL}/products`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not load medicines');
+      }
+
+      setMedicines(
+        Array.isArray(data) ? data : data.products || []
+      );
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // REFRESH
+  async function refreshDashboard() {
+    setLoading(true);
+    setMessage('');
+
+    await Promise.all([
+      loadOrders(),
+      loadMedicines()
+    ]);
+
+    setLoading(false);
+  }
+
+  // NAVIGATION
+  function navigateTo(page) {
+    setActivePage(page);
+    setMessage('');
+    setEditingId(null);
+    setMedicineForm({ ...initialMedicineForm });
+  }
+
+ 
+// UPDATE ORDER STATUS
+async function updateStatus(orderId, newStatus) {
+    console.log('ORDER ID:', orderId);
+console.log('SELECTED STATUS:', newStatus);
+  try {
+    const response = await fetch(
+      `${API_URL}/orders/${orderId}/status`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          order_status: newStatus
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Could not update order status.');
+    }
+
+    showMessage('Order status updated successfully!');
+    await loadOrders();
+
+  } catch (error) {
+    console.error('Status update error:', error);
+    showMessage(error.message || 'Something went wrong.', 'error');
+  }
+}
+
+
+  // VIEW A PRESCRIPTION SECURELY (the endpoint requires the admin token).
+  async function viewPrescription(orderId) {
+    try {
+      const response = await fetch(`${API_URL}/orders/${orderId}/prescription`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || 'Could not open prescription.');
+      }
+      const imageBlob = await response.blob();
+      const imageUrl = URL.createObjectURL(imageBlob);
+      setPrescriptionPreview(previous => {
+        if (previous) URL.revokeObjectURL(previous);
+        return imageUrl;
+      });
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // APPROVE OR REJECT A CUSTOMER PRESCRIPTION.
+  async function reviewPrescription(orderId, decision) {
+    const notes = prescriptionNotes[orderId] || '';
+    if (decision === 'Rejected' && !notes.trim()) {
+      showMessage('Please enter a reason before rejecting the prescription.', 'error');
+      return;
+    }
+    setPrescriptionBusyId(orderId);
+    try {
+      const response = await fetch(`${API_URL}/orders/${orderId}/prescription-review`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          prescription_status: decision,
+          prescription_notes: notes.trim()
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Could not update prescription review.');
+      showMessage(`Prescription ${decision.toLowerCase()} successfully.`);
+      await loadOrders();
+    } catch (error) {
+      showMessage(error.message, 'error');
+    } finally {
+      setPrescriptionBusyId(null);
+    }
+  }
+
+
+  // MEDICINE INPUT
+  function handleMedicineChange(e) {
+    const { name, value, type, checked } = e.target;
+
+    setMedicineForm(previous => ({
+      ...previous,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  }
+
+  // ADD OR UPDATE MEDICINE
+  async function saveMedicine(e) {
+    e.preventDefault();
+
+    try {
+      const url = editingId
+        ? `${API_URL}/products/${editingId}`
+        : `${API_URL}/products`;
+
+      const response = await fetch(url, {
+        method: editingId ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          ...medicineForm,
+          price_etb: Number(medicineForm.price_etb),
+          stock_quantity: Number(medicineForm.stock_quantity)
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not save medicine');
+      }
+
+      showMessage(data.message || 'Medicine saved successfully!');
+
+      setMedicineForm({ ...initialMedicineForm });
+      setEditingId(null);
+
+      await loadMedicines();
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // EDIT MEDICINE
+  function editMedicine(medicine) {
+    setEditingId(medicine.product_id);
+
+    setMedicineForm({
+      name: medicine.name || '',
+      generic_name: medicine.generic_name || '',
+      category: medicine.category || '',
+      description: medicine.description || '',
+      price_etb: medicine.price_etb ?? '',
+      stock_quantity: medicine.stock_quantity ?? '',
+      image_url: medicine.image_url || '',
+      requires_prescription: Boolean(
+        medicine.requires_prescription
+      )
+    });
+
+    setActivePage('Medicines');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // CANCEL EDIT
+  function cancelEdit() {
+    setEditingId(null);
+    setMedicineForm({ ...initialMedicineForm });
+  }
+
+  // DELETE MEDICINE
+  async function deleteMedicine(id) {
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this medicine?'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${API_URL}/products/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not delete medicine');
+      }
+
+      showMessage(data.message || 'Medicine deleted successfully.');
+      await loadMedicines();
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // PROFILE IMAGE
+  function handleProfilePicture(e) {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      showMessage('Please select an image file.', 'error');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      showMessage('Image must be smaller than 5 MB.', 'error');
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      setProfilePicture(reader.result);
+      showMessage('Profile picture selected successfully!');
+    };
+
+    reader.onerror = () => {
+      showMessage('Could not read the selected image.', 'error');
+    };
+
+    reader.readAsDataURL(file);
+  }
+
+  // LOGIN PAGE
+  if (!token) {
+    return (
+      <div className="new-admin-login" dir={isArabic ? 'rtl' : 'ltr'}>
+        <div className="login-decoration">
+          <div className="login-brand">
+            <span className="brand-icon">✚</span>
+            <h1>Haramaya Pharmacy</h1>
+            <p>Online Pharmacy Management System</p>
+          </div>
+
+          <div className="login-pills">💊　🩺　✚　💉</div>
+          <p className="login-footer">
+            Your Health, Our Priority
+          </p>
+        </div>
+
+        <div className="login-form-side">
+          <form className="new-login-card" onSubmit={login}>
+            <div className="login-icon">🔐</div>
+            <h2>{t.adminLogin}</h2>
+            <p>{t.signIn}</p>
+
+            <label>{t.email}</label>
+            <input
+              type="email"
+              placeholder="admin@example.com"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+            />
+
+            <label>{t.password}</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+            />
+
+            {message && (
+              <p className={`admin-alert ${messageType}`}>
+                {message}
+              </p>
+            )}
+
+            <button type="submit" disabled={loading}>
+              {loading ? t.signingIn : t.login}
+            </button>
+
+            <button
+              type="button"
+              className="login-back-button"
+              onClick={onBack}
+            >
+              ← {t.back}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // SIDEBAR MENU
+  const menuItems = [
+    { name: 'Dashboard', label: t.dashboard, icon: '▦' },
+    { name: 'Medicines', label: t.medicines, icon: '💊' },
+    { name: 'Inventory Alerts', label: 'Inventory Alerts', icon: '⚠️' },
+    { name: 'Orders', label: t.orders, icon: '▤' },
+    { name: 'Reports', label: t.reports || 'Sales Reports', icon: '📊' },
+    { name: 'My Profile', label: t.profile, icon: '👤' },
+    { name: 'Settings', label: t.settings, icon: '⚙' },
+    { name: 'About', label: t.about, icon: 'ⓘ' }
+  ];
+
+  return (
+    <div className="new-admin-layout" dir={isArabic ? 'rtl' : 'ltr'}>
+
+      {/* SIDEBAR */}
+      <aside className="new-admin-sidebar">
+
+        <div className="sidebar-brand">
+          <div className="sidebar-logo">✚</div>
+          <div>
+            <h2>Haramaya</h2>
+            <span>ONLINE PHARMACY</span>
+          </div>
+        </div>
+
+        <div className="sidebar-section-title">
+          MAIN MENU
+        </div>
+
+        <nav className="sidebar-menu">
+          {menuItems.map(item => (
+            <button
+              type="button"
+              key={item.name}
+              className={
+                activePage === item.name ? 'active' : ''
+              }
+              onClick={() => navigateTo(item.name)}
+            >
+              <span className="menu-icon">{item.icon}</span>
+              <span>{item.label}</span>
+              {activePage === item.name && (
+                <span className="menu-active-dot">●</span>
+              )}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-user">
+            {profilePicture ? (
+              <img src={profilePicture} alt="Admin profile" />
+            ) : (
+              <div className="sidebar-avatar">
+                {adminName.charAt(0).toUpperCase()}
+              </div>
+            )}
+
+            <div className="sidebar-user-info">
+              <strong>{adminName}</strong>
+              <span>{adminRole}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="sidebar-logout"
+            onClick={logout}
+          >
+            ↪ {t.logout}
+          </button>
+
+          <button
+            type="button"
+            className="sidebar-back"
+            onClick={onBack}
+          >
+            ← {t.back}
+          </button>
+        </div>
+      </aside>
+
+      {/* MAIN AREA */}
+      <main className="new-admin-main">
+
+        {/* TOP BAR */}
+        <header className="new-admin-topbar">
+          <div>
+            <h1>{t[activePage === 'My Profile' ? 'profile' : activePage.toLowerCase()] || activePage}</h1>
+            <p>{t.welcome}, {adminName}</p>
+          </div>
+
+          <div className="topbar-actions">
+            <span className="admin-role-chip">
+              ● {adminRole}
+            </span>
+
+            <button
+              type="button"
+              className="refresh-button"
+              onClick={refreshDashboard}
+              disabled={loading}
+            >
+              {loading ? '...' : '↻'} {t.refresh}
+            </button>
+
+            <div className="topbar-avatar">
+              {profilePicture ? (
+                <img src={profilePicture} alt="Profile" />
+              ) : (
+                adminName.charAt(0).toUpperCase()
+              )}
+            </div>
+          </div>
+        </header>
+
+        {message && (
+          <div className={`admin-alert ${messageType}`}>
+            {message}
+            <button
+              type="button"
+              onClick={() => setMessage('')}
+              aria-label="Close message"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        {/* DASHBOARD PAGE */}
+        {activePage === 'Dashboard' && (
+          <section className="admin-page-content">
+
+            <div className="welcome-banner">
+              <div>
+                <span className="banner-label">HARAMAYA PHARMACY</span>
+                <h2>{t.welcome}, {adminName}!</h2>
+                <p>{t.dashboardSubtitle}</p>
+              </div>
+              <div className="banner-illustration">💊</div>
+            </div>
+
+            <div className="stats-grid">
+
+              <div className="stat-card blue">
+                <div className="stat-card-icon">▤</div>
+                <p>{t.totalOrders}</p>
+                <h2>{orders.length}</h2>
+                <span>All customer orders</span>
+              </div>
+
+              <div className="stat-card orange">
+                <div className="stat-card-icon">◷</div>
+                <p>{t.pending}</p>
+                <h2>{pendingOrders}</h2>
+                <span>Awaiting processing</span>
+              </div>
+
+              <div className="stat-card green">
+                <div className="stat-card-icon">✓</div>
+                <p>{t.delivered}</p>
+                <h2>{deliveredOrders}</h2>
+                <span>Successfully delivered</span>
+              </div>
+
+              <div className="stat-card purple">
+                <div className="stat-card-icon">₿</div>
+                <p>{t.orderValue}</p>
+                <h2>{totalSales.toLocaleString()} ETB</h2>
+                <span>Non-cancelled orders</span>
+              </div>
+
+              <div className="stat-card teal">
+                <div className="stat-card-icon">💊</div>
+                <p>{t.totalMedicines}</p>
+                <h2>{medicines.length}</h2>
+                <span>Available products</span>
+              </div>
+
+              <div className="stat-card orange">
+                <div className="stat-card-icon">⚠️</div>
+                <p>Inventory Alerts</p>
+                <h2>{totalInventoryAlerts}</h2>
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={() => navigateTo('Inventory Alerts')}
+                >
+                  View low/out-of-stock medicines →
+                </button>
+              </div>
+
+            </div>
+
+            <div className="content-card">
+              <div className="section-heading">
+                <div>
+                  <h2>{t.recentOrders}</h2>
+                  <p>Latest customer activity</p>
+                </div>
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={() => navigateTo('Orders')}
+                >
+                  View all →
+                </button>
+              </div>
+
+              {orders.length === 0 ? (
+                <div className="empty-state">
+                  <span>📦</span>
+                  <p>{t.noOrders}</p>
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Order ID</th>
+                        <th>{t.customer}</th>
+                        <th>{t.total}</th>
+                        <th>{t.status}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {orders.slice(0, 5).map(order => (
+                        <tr key={order.order_id}>
+                          <td>#{order.order_id}</td>
+                          <td>{order.customer_name}</td>
+                          <td>
+                            {Number(order.total_amount || 0).toLocaleString()} ETB
+                          </td>
+                          <td>
+                            <span className={`status-badge ${String(order.order_status || 'Pending').toLowerCase()}`}>
+                              {order.order_status || 'Pending'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+          </section>
+        )}
+
+        {/* MEDICINES PAGE */}
+        {activePage === 'Medicines' && (
+          <section className="admin-page-content">
+
+            <div className="page-intro">
+              <div>
+                <h2>{t.medicineManagement}</h2>
+                <p>Manage your pharmacy inventory and medicine stock.</p>
+              </div>
+              <span className="page-count">
+                {medicines.length} {t.medicines}
+              </span>
+            </div>
+
+            <div className="content-card medicine-form-card">
+              <h3>
+                {editingId ? t.editMedicine : t.addMedicine}
+              </h3>
+
+              <form className="new-medicine-form" onSubmit={saveMedicine}>
+
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label>{t.medicineName} *</label>
+                    <input
+                      name="name"
+                      value={medicineForm.name}
+                      onChange={handleMedicineChange}
+                      placeholder={t.medicineName}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>{t.genericName}</label>
+                    <input
+                      name="generic_name"
+                      value={medicineForm.generic_name}
+                      onChange={handleMedicineChange}
+                      placeholder={t.genericName}
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>{t.category} *</label>
+                    <input
+                      name="category"
+                      value={medicineForm.category}
+                      onChange={handleMedicineChange}
+                      placeholder={t.category}
+                      required
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>{t.price} *</label>
+                    <input
+                      name="price_etb"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={medicineForm.price_etb}
+                      onChange={handleMedicineChange}
+                      placeholder="0.00"
+                      required
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>{t.stock} *</label>
+                    <input
+                      name="stock_quantity"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={medicineForm.stock_quantity}
+                      onChange={handleMedicineChange}
+                      placeholder="0"
+                      required
+                    />
+                  </div>
+
+                  <div className="form-field">
+                    <label>{t.imageUrl}</label>
+                    <input
+                      name="image_url"
+                      value={medicineForm.image_url}
+                      onChange={handleMedicineChange}
+                      placeholder="https://example.com/image.jpg"
+                    />
+                  </div>
+
+                  <div className="form-field full-width">
+                    <label>{t.description}</label>
+                    <textarea
+                      name="description"
+                      value={medicineForm.description}
+                      onChange={handleMedicineChange}
+                      placeholder={t.description}
+                      rows="3"
+                    />
+                  </div>
+                </div>
+
+                <label className="prescription-option">
+                  <input
+                    name="requires_prescription"
+                    type="checkbox"
+                    checked={medicineForm.requires_prescription}
+                    onChange={handleMedicineChange}
+                  />
+                  {t.prescription}
+                </label>
+
+                <div className="form-actions">
+                  <button type="submit" className="primary-button">
+                    {editingId ? t.update : t.add}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={cancelEdit}
+                  >
+                    {t.clear}
+                  </button>
+                </div>
+
+              </form>
+            </div>
+
+            <div className="content-card">
+              <div className="section-heading">
+                <div>
+                  <h2>{t.available}</h2>
+                  <p>{t.inventory}</p>
+                </div>
+
+                <input
+                  className="medicine-search"
+                  type="search"
+                  placeholder={t.search}
+                  value={medicineSearch}
+                  onChange={e => setMedicineSearch(e.target.value)}
+                />
+              </div>
+
+              {filteredMedicines.length === 0 ? (
+                <div className="empty-state">
+                  <span>💊</span>
+                  <p>{t.noMedicines}</p>
+                </div>
+              ) : (
+                <div className="medicine-grid">
+                  {filteredMedicines.map(medicine => (
+                    <article
+                      className="medicine-card"
+                      key={medicine.product_id}
+                    >
+                      <div className="medicine-card-icon">💊</div>
+                      <h3>{medicine.name}</h3>
+                      <p>{medicine.generic_name || 'Generic name not specified'}</p>
+                      <span className="medicine-category">
+                        {medicine.category}
+                      </span>
+
+                      <div className="medicine-details">
+                        <strong>
+                          {Number(medicine.price_etb || 0).toLocaleString()} ETB
+                        </strong>
+                        <span>{t.stock}: {medicine.stock_quantity}</span>
+                      </div>
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          marginTop: 8,
+                          padding: '5px 10px',
+                          borderRadius: 20,
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: Number(medicine.stock_quantity || 0) <= 0 ? '#b91c1c' : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT ? '#92400e' : '#166534',
+                          background: Number(medicine.stock_quantity || 0) <= 0 ? '#fee2e2' : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT ? '#fef3c7' : '#dcfce7'
+                        }}
+                      >
+                        {Number(medicine.stock_quantity || 0) <= 0
+                          ? 'Out of Stock'
+                          : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT
+                            ? 'Low Stock'
+                            : 'In Stock'}
+                      </span>
+
+                      <div className="medicine-card-actions">
+                        <button
+                          type="button"
+                          onClick={() => editMedicine(medicine)}
+                        >
+                          ✎ {t.edit}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="delete-button"
+                          onClick={() => deleteMedicine(medicine.product_id)}
+                        >
+                          × {t.delete}
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+
+          </section>
+        )}
+
+        {/* INVENTORY ALERTS PAGE */}
+        {activePage === 'Inventory Alerts' && (
+          <section className="admin-page-content">
+            <div className="page-intro">
+              <div>
+                <h2>Low-Stock Alerts &amp; Inventory Notifications</h2>
+                <p>Medicines with 10 or fewer units are shown as low stock. Zero units means out of stock.</p>
+              </div>
+              <button type="button" className="text-action" onClick={refreshDashboard} disabled={loading}>
+                ↻ {loading ? 'Refreshing...' : t.refresh}
+              </button>
+            </div>
+
+            <div className="stats-grid">
+              <div className="stat-card orange">
+                <div className="stat-card-icon">⚠️</div>
+                <p>Low Stock</p>
+                <h2>{lowStockMedicines.length}</h2>
+                <span>1–{LOW_STOCK_LIMIT} units remaining</span>
+              </div>
+              <div className="stat-card">
+                <div className="stat-card-icon">🚫</div>
+                <p>Out of Stock</p>
+                <h2>{outOfStockMedicines.length}</h2>
+                <span>Requires restocking</span>
+              </div>
+              <div className="stat-card green">
+                <div className="stat-card-icon">✓</div>
+                <p>Normal Stock</p>
+                <h2>{normalStockCount}</h2>
+                <span>More than {LOW_STOCK_LIMIT} units</span>
+              </div>
+            </div>
+
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <h3>Out-of-Stock Medicines</h3>
+                  <p>These medicines currently have no available units.</p>
+                </div>
+                <span className="page-count">{outOfStockMedicines.length} items</span>
+              </div>
+              {outOfStockMedicines.length === 0 ? (
+                <div className="empty-state"><span>✓</span><p>No out-of-stock medicines.</p></div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Action</th></tr></thead>
+                    <tbody>
+                      {outOfStockMedicines.map(medicine => (
+                        <tr key={medicine.product_id}>
+                          <td>{medicine.name}</td>
+                          <td>{medicine.category}</td>
+                          <td><strong style={{ color: '#b91c1c' }}>0 units</strong></td>
+                          <td><button type="button" className="text-action" onClick={() => editMedicine(medicine)}>Restock / Edit</button></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <h3>Low-Stock Medicines</h3>
+                  <p>These medicines have 1 to {LOW_STOCK_LIMIT} units remaining.</p>
+                </div>
+                <span className="page-count">{lowStockMedicines.length} items</span>
+              </div>
+              {lowStockMedicines.length === 0 ? (
+                <div className="empty-state"><span>✓</span><p>No low-stock medicines.</p></div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead><tr><th>Medicine</th><th>Category</th><th>Remaining Units</th><th>Action</th></tr></thead>
+                    <tbody>
+                      {lowStockMedicines.map(medicine => (
+                        <tr key={medicine.product_id}>
+                          <td>{medicine.name}</td>
+                          <td>{medicine.category}</td>
+                          <td><strong style={{ color: '#92400e' }}>{Number(medicine.stock_quantity)} units</strong></td>
+                          <td><button type="button" className="text-action" onClick={() => editMedicine(medicine)}>Restock / Edit</button></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* SALES REPORTS PAGE */}
+        {activePage === 'Reports' && (
+          <section className="admin-page-content">
+            <div className="page-intro">
+              <div>
+                <h2>Sales Reports &amp; Analytics</h2>
+                <p>Review pharmacy orders, sales revenue, order statuses, and popular medicines.</p>
+              </div>
+              <button type="button" className="text-action" onClick={refreshDashboard}>↻ {t.refresh}</button>
+            </div>
+
+            <div className="stats-grid">
+              <div className="stat-card"><span className="stat-icon">🧾</span><div><p>Total Orders</p><h3>{orders.length}</h3></div></div>
+              <div className="stat-card"><span className="stat-icon">💰</span><div><p>Total Sales Revenue</p><h3>{totalSales.toLocaleString(undefined, { maximumFractionDigits: 2 })} ETB</h3></div></div>
+              <div className="stat-card"><span className="stat-icon">💊</span><div><p>Medicines in Inventory</p><h3>{medicines.length}</h3></div></div>
+              <div className="stat-card"><span className="stat-icon">📦</span><div><p>Delivered Orders</p><h3>{deliveredOrders}</h3></div></div>
+            </div>
+
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <div className="section-heading"><div><h3>Order Status Summary</h3><p>Number of orders in each current status</p></div></div>
+              <div className="table-wrapper">
+                <table className="admin-table">
+                  <thead><tr><th>Order Status</th><th>Number of Orders</th><th>Share</th></tr></thead>
+                  <tbody>
+                    {statusSummary.map(item => (
+                      <tr key={item.label}>
+                        <td><span className={`status-badge ${item.label.toLowerCase()}`}>{item.label}</span></td>
+                        <td>{item.count}</td>
+                        <td>{orders.length ? `${((item.count / orders.length) * 100).toFixed(1)}%` : '0%'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <div className="section-heading"><div><h3>Best-Selling Medicines</h3><p>Ranked by total quantity ordered (cancelled orders excluded)</p></div></div>
+              {bestSellingMedicines.length === 0 ? (
+                <div className="empty-state"><span>📊</span><p>No sales item data is available yet.</p></div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead><tr><th>Rank</th><th>Medicine</th><th>Units Sold</th><th>Sales Value</th></tr></thead>
+                    <tbody>
+                      {bestSellingMedicines.map((item, index) => (
+                        <tr key={item.id}><td>#{index + 1}</td><td>{item.name}</td><td>{item.quantity}</td><td>{item.revenue.toLocaleString(undefined, { maximumFractionDigits: 2 })} ETB</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <h3>Revenue Calculation</h3>
+              <p style={{ margin: 0, lineHeight: 1.7 }}>Total sales revenue is calculated from all orders except those marked as Cancelled. All amounts are displayed in Ethiopian Birr (ETB). The best-selling list is calculated from the medicine quantities in the order records.</p>
+            </div>
+          </section>
+        )}
+
+        {/* ORDERS PAGE */}
+        {activePage === 'Orders' && (
+          <section className="admin-page-content">
+
+            <div className="page-intro">
+              <div>
+                <h2>{t.customerOrders}</h2>
+                <p>View and manage all customer orders.</p>
+              </div>
+              <span className="page-count">{orders.length} {t.orders}</span>
+            </div>
+
+            {orders.length === 0 ? (
+              <div className="content-card empty-state">
+                <span>📦</span>
+                <p>{t.noOrders}</p>
+              </div>
+            ) : (
+              <div className="orders-grid">
+                {orders.map(order => (
+                  <article className="order-card" key={order.order_id}>
+
+                    <div className="order-card-heading">
+                      <div>
+                        <span>ORDER</span>
+                        <h3>#{order.order_id}</h3>
+                      </div>
+
+                      <span className={`status-badge ${String(order.order_status || 'Pending').toLowerCase()}`}>
+                        {order.order_status || 'Pending'}
+                      </span>
+                    </div>
+
+                    <div className="order-information">
+                      <p><strong>{t.customer}:</strong> {order.customer_name}</p>
+                      <p><strong>{t.phone}:</strong> {order.phone}</p>
+                      <p><strong>{t.address}:</strong> {order.delivery_address}</p>
+                      <p>
+                        <strong>{t.total}:</strong>{' '}
+                        {Number(order.total_amount || 0).toLocaleString()} ETB
+                      </p>
+                    </div>
+
+                    <div className="ordered-items">
+                      <h4>{t.orderedMedicines}</h4>
+                      {order.items?.length ? (
+                        order.items.map((item, index) => (
+                          <p key={item.order_item_id || index}>
+                            💊 {item.product_name || item.name || 'Medicine'}
+                            {' — '}
+                            {t.quantity}: {item.quantity}
+                          </p>
+                        ))
+                      ) : (
+                        <p>Order item details unavailable.</p>
+                      )}
+                    </div>
+
+                    {order.prescription_file && (
+                      <div className="content-card" style={{ marginTop: 14, padding: 16, border: '1px solid #e4eaf0' }}>
+                        <h4 style={{ marginTop: 0 }}>🩺 Prescription Review</h4>
+                        <p><strong>Prescription status:</strong>{' '}
+                          <span className={`status-badge ${String(order.prescription_status || 'Pending').toLowerCase()}`}>
+                            {order.prescription_status || 'Pending'}
+                          </span>
+                        </p>
+                        <button type="button" className="text-action" onClick={() => viewPrescription(order.order_id)}>
+                          View Uploaded Prescription
+                        </button>
+                        {order.prescription_notes && (
+                          <p style={{ marginBottom: 8 }}><strong>Review notes:</strong> {order.prescription_notes}</p>
+                        )}
+                      {order.prescription_status !== 'Approved' && (  
+                          <>
+                            <label htmlFor={`prescription-notes-${order.order_id}`} style={{ display: 'block', marginTop: 12 }}>Review notes</label>
+                            <textarea
+                              id={`prescription-notes-${order.order_id}`}
+                              value={prescriptionNotes[order.order_id] || ''}
+                              onChange={e => setPrescriptionNotes(previous => ({ ...previous, [order.order_id]: e.target.value }))}
+                              placeholder="Add a note (required when rejecting)"
+                              rows={3}
+                              style={{ width: '100%', boxSizing: 'border-box', margin: '8px 0', padding: 10, borderRadius: 8, border: '1px solid #ccd5df' }}
+                            />
+                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                              <button type="button" className="primary-button" disabled={prescriptionBusyId === order.order_id} onClick={() => reviewPrescription(order.order_id, 'Approved')}>
+                                ✓ Approve Prescription
+                              </button>
+                              <button type="button" className="text-action" disabled={prescriptionBusyId === order.order_id} onClick={() => reviewPrescription(order.order_id, 'Rejected')}>
+                                ✕ Reject Prescription
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="order-status-control">
+                      <label>{t.status}</label>
+                      <select
+                        value={order.order_status || 'Pending'}
+                        onChange={e => updateStatus(order.order_id, e.target.value)}
+                      >
+                        {statuses.map(status => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                      {order.prescription_file && order.prescription_status !== 'Approved' && (
+                        <small style={{ display: 'block', marginTop: 6, color: '#a15c00' }}>
+                          Order processing is blocked until the prescription is approved.
+                        </small>
+                      )}
+                    </div>
+
+                  </article>
+                ))}
+              </div>
+            )}
+
+          </section>
+        )}
+
+        {/* PROFILE PAGE */}
+        {activePage === 'My Profile' && (
+          <section className="admin-page-content">
+
+            <div className="page-intro">
+              <div>
+                <h2>{t.profile}</h2>
+                <p>View your administrator profile information.</p>
+              </div>
+            </div>
+
+            <div className="profile-layout">
+
+              <div className="content-card profile-photo-card">
+                <h3>{t.uploadPhoto}</h3>
+
+                <div className="large-profile-avatar">
+                  {profilePicture ? (
+                    <img src={profilePicture} alt="Administrator profile" />
+                  ) : (
+                    <span>{adminName.charAt(0).toUpperCase()}</span>
+                  )}
+                </div>
+
+                <p className="profile-photo-hint">
+                  {profilePicture ? t.changePhoto : t.noImage}
+                </p>
+
+                <label className="upload-photo-button">
+                  📷 {t.uploadPhoto}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleProfilePicture}
+                    hidden
+                  />
+                </label>
+
+                <small>Image files only. Maximum size: 5 MB.</small>
+              </div>
+
+              <div className="content-card profile-details-card">
+                <h3>{t.profileInfo}</h3>
+
+                <div className="profile-detail-row">
+                  <span>👤 {t.name}</span>
+                  <strong>{adminName}</strong>
+                </div>
+
+                <div className="profile-detail-row">
+                  <span>✉ {t.email}</span>
+                  <strong>{email}</strong>
+                </div>
+
+                <div className="profile-detail-row">
+                  <span>🛡 {t.role}</span>
+                  <strong>{adminRole}</strong>
+                </div>
+
+                <div className="profile-detail-row">
+                  <span>🏥 {t.system}</span>
+                  <strong>Haramaya Online Pharmacy</strong>
+                </div>
+
+                <div className="profile-detail-row">
+                  <span>💰 {t.currency}</span>
+                  <strong>Ethiopian Birr (ETB)</strong>
+                </div>
+              </div>
+
+            </div>
+
+          </section>
+        )}
+
+        {/* SETTINGS PAGE */}
+        {activePage === 'Settings' && (
+          <section className="admin-page-content">
+
+            <div className="page-intro">
+              <div>
+                <h2>{t.settings}</h2>
+                <p>Customize your pharmacy dashboard.</p>
+              </div>
+            </div>
+
+            <div className="content-card settings-card">
+
+              <div className="settings-heading">
+                <div className="settings-icon">🌐</div>
+                <div>
+                  <h3>{t.language}</h3>
+                  <p>{t.chooseLanguage}</p>
+                </div>
+              </div>
+
+              <div className="language-options">
+                {[
+                  { value: 'English', label: 'English', flag: '🇬🇧' },
+                  { value: 'Afaan Oromo', label: 'Afaan Oromo', flag: '🇪🇹' },
+                  { value: 'Amharic', label: 'Amharic', flag: '🇪🇹' },
+                  { value: 'Somali', label: 'Somali', flag: '🇸🇴' },
+                  { value: 'Arabic', label: 'العربية (Arabic)', flag: '🇸🇦' }
+                ].map(item => (
+                  <button
+                    type="button"
+                    key={item.value}
+                    className={
+                      language === item.value ? 'language-option selected' : 'language-option'
+                    }
+                    onClick={() => setLanguage(item.value)}
+                  >
+                    <span>{item.flag}</span>
+                    <strong>{item.label}</strong>
+                    <span className="language-check">
+                      {language === item.value ? '✓' : ''}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="settings-information">
+                <div>
+                  <span>{t.currency}</span>
+                  <strong>Ethiopian Birr (ETB)</strong>
+                </div>
+                <div>
+                  <span>{t.system}</span>
+                  <strong>Haramaya Online Pharmacy</strong>
+                </div>
+                <div>
+                  <span>{t.project}</span>
+                  <strong>DBMS Course Project</strong>
+                </div>
+              </div>
+
+            </div>
+
+          </section>
+        )}
+
+        {/* ABOUT PAGE */}
+        {activePage === 'About' && (
+          <section className="admin-page-content">
+
+            <div className="about-hero">
+              <div className="about-logo">✚</div>
+              <h2>{t.aboutTitle}</h2>
+              <p>{t.aboutText}</p>
+            </div>
+
+            <div className="about-cards">
+              <div className="content-card">
+                <span className="about-card-icon">🏥</span>
+                <h3>Our System</h3>
+                <p>
+                  A pharmacy management platform for managing medicines,
+                  customer orders, inventory, and administrator activities.
+                </p>
+              </div>
+
+              <div className="content-card">
+                <span className="about-card-icon">🎓</span>
+                <h3>Academic Project</h3>
+                <p>
+                  Haramaya Online Pharmacy is developed as a Database
+                  Management Systems course project.
+                </p>
+              </div>
+
+              <div className="content-card">
+                <span className="about-card-icon">💊</span>
+                <h3>Our Services</h3>
+                <p>
+                  Medicine inventory management, order monitoring,
+                  customer order processing, and pharmacy administration.
+                </p>
+              </div>
+            </div>
+
+            <div className="about-footer">
+              <strong>Haramaya Online Pharmacy</strong>
+              <span>Your Health, Our Priority</span>
+              <small>Currency: Ethiopian Birr (ETB)</small>
+            </div>
+
+          </section>
+        )}
+
+      </main>
+
+      {prescriptionPreview && (
+        <div role="dialog" aria-modal="true" aria-label="Prescription image" onClick={() => { URL.revokeObjectURL(prescriptionPreview); setPrescriptionPreview(''); }} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(10, 20, 35, 0.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, padding: 16, maxWidth: 'min(900px, 95vw)', maxHeight: '90vh', overflow: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+              <strong>Uploaded Prescription</strong>
+              <button type="button" onClick={() => { URL.revokeObjectURL(prescriptionPreview); setPrescriptionPreview(''); }}>Close ✕</button>
+            </div>
+            <img src={prescriptionPreview} alt="Customer uploaded prescription" style={{ display: 'block', maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain' }} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default AdminDashboard;

@@ -1,0 +1,343 @@
+
+.my-orders-page {
+  min-height: 100vh;
+  background: #f4f8f7;
+  padding: 45px 20px;
+  color: #183b35;
+}
+
+.my-orders-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.my-orders-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.orders-eyebrow {
+  color: #159b78;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.my-orders-heading h1 {
+  font-size: 34px;
+  margin: 8px 0;
+}
+
+.my-orders-heading p {
+  color: #71817c;
+}
+
+.orders-back-btn {
+  border: none;
+  background: #147d64;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.orders-back-btn:hover {
+  background: #105f4d;
+  transform: translateY(-2px);
+}
+
+.orders-message,
+.orders-error,
+.orders-empty {
+  background: white;
+  padding: 35px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.orders-error {
+  color: #c0392b;
+}
+
+.orders-empty-icon {
+  font-size: 45px;
+}
+
+.orders-empty h2 {
+  margin-bottom: 8px;
+}
+
+.orders-empty p {
+  color: #71817c;
+}
+
+.orders-list {
+  display: grid;
+  gap: 22px;
+}
+
+.customer-order-card {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e9f0ed;
+}
+
+.customer-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.order-number {
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.order-date {
+  color: #82908b;
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.order-status {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #fff4d6;
+  color: #9a6b00;
+}
+
+.order-status.confirmed {
+  background: #e0f0ff;
+  color: #1765a5;
+}
+
+.order-status.processing {
+  background: #eee7ff;
+  color: #6941a5;
+}
+
+.order-status.delivered,
+.order-status.approved,
+.order-status.not-required {
+  background: #dff7e9;
+  color: #16804a;
+}
+
+.order-status.cancelled,
+.order-status.rejected {
+  background: #ffe4e4;
+  color: #bd3333;
+}
+
+.order-status.pending {
+  background: #fff4d6;
+  color: #9a6b00;
+}
+
+.customer-order-details {
+  padding: 18px 0;
+  line-height: 1.9;
+  color: #62716b;
+  overflow-wrap: anywhere;
+}
+
+.customer-order-details strong {
+  color: #183b35;
+}
+
+/* Prescription review panel */
+
+.customer-prescription {
+  background: #f5faf8;
+  border: 1px solid #dceee7;
+  border-left: 4px solid #159b78;
+  border-radius: 11px;
+  padding: 17px;
+  margin: 8px 0 22px;
+}
+
+.customer-prescription h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: #183b35;
+}
+
+.customer-prescription p {
+  color: #62716b;
+  line-height: 1.7;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.customer-prescription strong {
+  color: #183b35;
+}
+
+/* Ordered medicines */
+
+.ordered-items-title {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.ordered-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.ordered-item p {
+  color: #82908b;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.ordered-item span {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.customer-order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  font-size: 17px;
+}
+
+.customer-order-total strong {
+  color: #148363;
+  font-size: 20px;
+}
+
+/* Order tracking */
+
+.order-tracking {
+  background: #f0f8f5;
+  padding: 18px;
+  border-radius: 11px;
+  border: 1px solid #e0eee8;
+}
+
+.order-tracking > strong {
+  display: block;
+  color: #183b35;
+  margin-bottom: 18px;
+}
+
+.order-tracking p {
+  color: #62716b;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+
+.tracking-steps {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  position: relative;
+}
+
+.tracking-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+  color: #99a6a1;
+  font-size: 12px;
+  font-weight: 700;
+  position: relative;
+}
+
+.tracking-dot {
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #dce5e1;
+  color: #71817c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  border: 3px solid white;
+  box-shadow: 0 0 0 1px #dce5e1;
+}
+
+.tracking-step.completed {
+  color: #148363;
+}
+
+.tracking-step.completed .tracking-dot {
+  background: #148363;
+  color: white;
+  box-shadow: 0 0 0 1px #148363;
+}
+
+@media (max-width: 600px) {
+  .my-orders-page {
+    padding: 25px 12px;
+  }
+
+  .my-orders-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .my-orders-heading h1 {
+    font-size: 27px;
+  }
+
+  .customer-order-card {
+    padding: 17px;
+  }
+
+  .customer-order-header {
+    align-items: flex-start;
+  }
+
+  .ordered-item {
+    align-items: flex-start;
+  }
+
+  .tracking-steps {
+    gap: 3px;
+  }
+
+  .tracking-step {
+    font-size: 10px;
+  }
+
+  .tracking-dot {
+    width: 27px;
+    height: 27px;
+  }
+
+  .customer-order-total {
+    font-size: 15px;
+  }
+
+  .customer-order-total strong {
+    font-size: 18px;
+  }
+}
