@@ -341,3 +341,40 @@
     font-size: 18px;
   }
 }
+
+
+
+
+/* ORDER TRACKING PROGRESS LINE */
+.tracking-steps::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 3px;
+  background: #dce5e1;
+  border-radius: 5px;
+  z-index: 0;
+}
+
+.tracking-step {
+  z-index: 1;
+}
+
+.tracking-step.completed .tracking-dot {
+  border-color: #148363;
+}
+
+/* MOBILE TRACKING IMPROVEMENTS */
+@media (max-width: 600px) {
+  .tracking-steps::before {
+    top: 13px;
+    left: 12.5%;
+    right: 12.5%;
+  }
+
+  .tracking-step {
+    gap: 7px;
+  }
+}

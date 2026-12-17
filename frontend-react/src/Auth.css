@@ -259,3 +259,231 @@
     animation: none !important;
   }
 }
+
+
+
+/* =====================================
+   NEW PHARMACY FEATURES
+===================================== */
+
+/* Language and display settings */
+.display-settings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.display-settings select,
+.display-settings button {
+  padding: 9px 12px;
+  border: 1px solid #dce5e8;
+  border-radius: 8px;
+  cursor: pointer;
+  background: white;
+  color: #183b36;
+  font-weight: 600;
+}
+
+/* Sorting and favourites */
+.filters select,
+.favourites-filter {
+  padding: 12px;
+  border: 1px solid #dce5e8;
+  border-radius: 9px;
+  background: white;
+  color: #183b36;
+}
+
+.favourites-filter {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.favourite-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+  font-size: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.favourite-active {
+  background: #fff0f0;
+}
+
+.product-image {
+  position: relative;
+}
+
+/* Details button */
+.details-button {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 11px;
+  border: 1px solid #159b78;
+  border-radius: 8px;
+  background: transparent;
+  color: #159b78;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.details-button:hover {
+  background: #e9f8f3;
+}
+
+/* Medicine details popup */
+.medicine-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.medicine-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 16px;
+  background: white;
+  color: #183b36;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  border: none;
+  background: transparent;
+  font-size: 30px;
+  cursor: pointer;
+  color: #183b36;
+}
+
+.modal-product-image {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  margin-bottom: 18px;
+}
+
+.modal-product-placeholder {
+  padding: 25px;
+  text-align: center;
+  font-size: 65px;
+}
+
+.medicine-modal h2 {
+  margin-bottom: 18px;
+}
+
+.medicine-modal p {
+  margin: 12px 0;
+  line-height: 1.6;
+}
+
+.prescription-notice {
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff3cd;
+  color: #795600;
+}
+
+/* Dark mode */
+.pharmacy.dark-mode {
+  background: #111c20;
+  color: #e8f0f2;
+}
+
+.dark-mode .navbar,
+.dark-mode .product-card,
+.dark-mode .cart-section,
+.dark-mode .about-section,
+.dark-mode .checkout-form,
+.dark-mode .product-info {
+  background: #1c2b30;
+  color: #e8f0f2;
+}
+
+.dark-mode .navbar a,
+.dark-mode .product-card h3,
+.dark-mode .product-info p,
+.dark-mode .section-heading h2,
+.dark-mode .cart-section h2,
+.dark-mode .about-section h2 {
+  color: #e8f0f2;
+}
+
+.dark-mode .filters input,
+.dark-mode .filters select,
+.dark-mode .display-settings select,
+.dark-mode .display-settings button,
+.dark-mode .favourites-filter,
+.dark-mode .checkout-form input,
+.dark-mode .checkout-form textarea {
+  background: #26383e;
+  color: #ffffff;
+  border-color: #496068;
+}
+
+.dark-mode .medicine-modal {
+  background: #1c2b30;
+  color: #e8f0f2;
+}
+
+.dark-mode .modal-close {
+  color: #ffffff;
+}
+
+.dark-mode footer {
+  background: #0b1418;
+  color: #e8f0f2;
+}
+
+.dark-mode .details-button {
+  color: #65d8b4;
+  border-color: #65d8b4;
+}
+
+.dark-mode .details-button:hover {
+  background: #263e3a;
+}
+
+/* Mobile layout */
+@media (max-width: 768px) {
+  .display-settings {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .medicine-modal {
+    padding: 22px;
+  }
+
+  .filters {
+    gap: 10px;
+  }
+
+  .filters input,
+  .filters select,
+  .favourites-filter {
+    width: 100%;
+  }
+}

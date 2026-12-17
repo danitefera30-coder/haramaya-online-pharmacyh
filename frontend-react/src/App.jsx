@@ -4,9 +4,158 @@ import AdminDashboard from './AdminDashboard';
 import Login from './login';
 import Register from './register';
 import MyOrders from './MyOrders';
+import PaymentForm from './paymentform';
 import './App.css';
 
-const API_URL = 'http://10.232.95.15:3000/api';
+const API_URL = 'https://YOUR-BACKEND.up.railway.app/api';
+// CONVERT MEDICINE IMAGE PATH TO A WORKING URL
+function getProductImageUrl(imageUrl) {
+  if (!imageUrl) return '';
+
+  if (/^https?:\/\//i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  return `const API_URL = 'https://YOUR-BACKEND.up.railway.app/api';${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
+}
+
+// CONVERT MEDICINE IMAGE PATH TO A WORKING URL
+
+
+const translations = {
+  English: {
+    home: 'Home',
+    medicines: 'Medicines',
+    about: 'About',
+    myOrders: 'My Orders',
+    admin: 'Admin',
+    login: 'Login',
+    register: 'Register',
+    logout: 'Logout',
+    explore: 'Explore Medicines',
+    welcome: 'WELCOME TO HARAMAYA ONLINE PHARMACY',
+    health: 'Your Health,',
+    priority: 'Our Priority.',
+    description: 'Explore our medicine catalog and find the healthcare products you need, conveniently in one place.',
+    products: 'Products',
+    localCurrency: 'Local currency',
+    onlineAccess: 'Online access',
+    catalog: 'OUR PHARMACY CATALOG',
+    exploreMedicines: 'Explore Our Medicines',
+    database: 'Products loaded directly from your MySQL database.',
+    search: 'Search medicine name or category...',
+    all: 'All',
+    sort: 'Sort by price',
+    defaultSort: 'Default order',
+    lowHigh: 'Price: Low to High',
+    highLow: 'Price: High to Low',
+    favourites: 'Favourites',
+    allMedicines: 'All Medicines',
+    available: 'products available',
+    loading: 'Loading medicines...',
+    noMedicines: 'No medicines found.',
+    details: 'View Details',
+    addCart: '＋ Add to Cart',
+    outOfStock: 'Out of Stock',
+    prescriptionRequired: 'Prescription required',
+    stock: 'Stock',
+    cart: 'Your Shopping Cart',
+    emptyCart: 'Your cart is empty. Add some products!',
+    remove: 'Remove',
+    total: 'Total',
+    customerInfo: 'Customer Information',
+    loginBeforeOrder: 'Please log in or register before placing your order.',
+    fullName: 'Your Full Name',
+    phone: 'Phone Number',
+    address: 'Delivery Address',
+    prescription: 'Medical Prescription',
+    prescriptionDescription: 'Your cart contains medicine that requires a prescription. Please upload a clear image of your prescription.',
+    selectPrescription: 'Select Prescription Image',
+    prescriptionFormats: 'Accepted formats: JPG, PNG, WEBP. Maximum size: 5 MB.',
+    preview: 'Prescription preview:',
+    removeImage: 'Remove Image',
+    prescriptionMissing: 'Prescription image is required for this order.',
+    placing: 'Placing Order...',
+    placeOrder: 'Place Order',
+    aboutTitle: 'Haramaya Online Pharmacy',
+    aboutDescription: 'A database management system project for convenient online pharmacy catalog browsing and ordering.',
+    price: 'Price',
+    category: 'Category',
+    genericName: 'Generic Name',
+    descriptionLabel: 'Description',
+    close: 'Close',
+    theme: 'Dark Mode',
+    language: 'Language',
+    favouriteAdded: 'Added to favourites',
+    favouriteRemoved: 'Removed from favourites'
+  },
+  AfaanOromoo: {
+    home: 'Mana',
+    medicines: 'Qorichoota',
+    about: 'Waa’ee Keenya',
+    myOrders: 'Ajajawwan Koo',
+    admin: 'Bulchaa',
+    login: 'Seeni',
+    register: 'Galmaa’i',
+    logout: 'Ba’i',
+    explore: 'Qorichoota Ilaali',
+    welcome: 'BAGA GARA FARMASII ONLAAINII HARAMAYAA DHUFTAN',
+    health: 'Fayyaan Keessan,',
+    priority: 'Dursa Keenya.',
+    description: 'Qorichoota keenya keessa ilaalaa, oomishaalee fayyaa barbaaddan bakka tokkotti argadhaa.',
+    products: 'Oomishaalee',
+    localCurrency: 'Maallaqa biyya keessaa',
+    onlineAccess: 'Tajaajila onlaayinii',
+    catalog: 'TARREE QORICHAA KEENYA',
+    exploreMedicines: 'Qorichoota Keenya Ilaalaa',
+    database: 'Oomishaaleen kuusdeetaa MySQL keessan irraa dhufu.',
+    search: 'Maqaa qorichaa ykn gosa barbaadi...',
+    all: 'Hunda',
+    sort: 'Gatii irratti tartiibessi',
+    defaultSort: 'Tartiiba duraa',
+    lowHigh: 'Gatii gadi irraa olitti',
+    highLow: 'Gatii ol irraa gadiitti',
+    favourites: 'Filatamoo',
+    allMedicines: 'Qorichoota Hunda',
+    available: 'oomisha argamu',
+    loading: 'Qorichoota fe’aa jira...',
+    noMedicines: 'Qorichi hin argamne.',
+    details: 'Bal’ina Ilaali',
+    addCart: '＋ Gara Gaarii Dabaluu',
+    outOfStock: 'Kuusaan Hin Jiru',
+    prescriptionRequired: 'Ajaja ogeessaa barbaada',
+    stock: 'Kuusaa',
+    cart: 'Gaarii Bittaa Keessan',
+    emptyCart: 'Gaariin keessan duwwaa dha. Oomisha dabaladhaa!',
+    remove: 'Haqi',
+    total: 'Waliigala',
+    customerInfo: 'Odeeffannoo Maamilaa',
+    loginBeforeOrder: 'Ajaja galchuu dura seenaa ykn galmaa’aa.',
+    fullName: 'Maqaa Guutuu',
+    phone: 'Lakkoofsa Bilbilaa',
+    address: 'Teessoo Geessumsaa',
+    prescription: 'Ajaja Yaalaa',
+    prescriptionDescription: 'Gaariin keessan qoricha ajaja ogeessaa barbaadu qaba. Suuraa ajaja keessanii olkaa’aa.',
+    selectPrescription: 'Suuraa Ajaja Filadhu',
+    prescriptionFormats: 'JPG, PNG, WEBP ni fudhatama. Guddinni isaa MB 5 ol ta’uu hin qabu.',
+    preview: 'Suuraa ajajaa:',
+    removeImage: 'Suuraa Haqi',
+    prescriptionMissing: 'Ajaja yaalaa olkaa’uun dirqama.',
+    placing: 'Ajaja galchaa jira...',
+    placeOrder: 'Ajaja Galchi',
+    aboutTitle: 'Farmasii Onlaayinii Haramayaa',
+    aboutDescription: 'Pirojektii sirna bulchiinsa kuusdeetaa qorichoota onlaayinii ilaaluufi ajajuu.',
+    price: 'Gatii',
+    category: 'Gosa',
+    genericName: 'Maqaa Waliigalaa',
+    descriptionLabel: 'Ibsa',
+    close: 'Cufi',
+    theme: 'Haala Dukkanaa’aa',
+    language: 'Afaan',
+    favouriteAdded: 'Filatamootti dabalame',
+    favouriteRemoved: 'Filatamoo keessaa haqame'
+  }
+};
 
 function App() {
   const [showAdmin, setShowAdmin] = useState(false);
@@ -14,11 +163,22 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [authToken, setAuthToken] = useState('');
   const [showMyOrders, setShowMyOrders] = useState(false);
+  const [pendingPayment, setPendingPayment] = useState(null);
 
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [cart, setCart] = useState([]);
+
+  // NEW FEATURES
+  const [sortOrder, setSortOrder] = useState('default');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [favourites, setFavourites] = useState([]);
+  const [showFavourites, setShowFavourites] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+  const [language, setLanguage] = useState('English');
+
+  const t = translations[language];
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -142,8 +302,36 @@ function App() {
     const matchesCategory =
       category === 'All' || product.category === category;
 
-    return matchesSearch && matchesCategory;
+    const matchesFavourite =
+      !showFavourites ||
+      favourites.includes(product.product_id);
+
+    return matchesSearch && matchesCategory && matchesFavourite;
   });
+
+  // SORT PRODUCTS BY PRICE
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    if (sortOrder === 'low-high') {
+      return Number(a.price_etb) - Number(b.price_etb);
+    }
+
+    if (sortOrder === 'high-low') {
+      return Number(b.price_etb) - Number(a.price_etb);
+    }
+
+    return 0;
+  });
+
+  // TOGGLE FAVOURITES
+  function toggleFavourite(productId) {
+    setFavourites(previous => {
+      if (previous.includes(productId)) {
+        return previous.filter(id => id !== productId);
+      }
+
+      return [...previous, productId];
+    });
+  }
 
   // ADD TO CART
   function addToCart(product) {
@@ -247,7 +435,6 @@ function App() {
       setPlacingOrder(true);
       setOrderMessage('');
 
-      // CREATE MULTIPART FORM DATA
       const formData = new FormData();
 
       formData.append('customer_name', customerName.trim());
@@ -268,7 +455,6 @@ function App() {
         formData.append('prescription', prescriptionFile);
       }
 
-      // SEND ORDER
       const response = await fetch(`${API_URL}/orders`, {
         method: 'POST',
         headers: {
@@ -283,10 +469,13 @@ function App() {
         throw new Error(data.message || 'Order failed.');
       }
 
-      setOrderMessage(
-        `Order successful! Order number: ${data.order_id}. Total: ETB ${Number(data.total_amount).toFixed(2)}. Prescription status: ${data.prescription_status}.`
-      );
+      setPendingPayment({
+        order_id: data.order_id,
+        total_amount: data.total_amount,
+        prescription_status: data.prescription_status
+      });
 
+      setOrderMessage('');
       setCart([]);
       setPhone('');
       setAddress('');
@@ -344,6 +533,21 @@ function App() {
     );
   }
 
+  // CUSTOMER PAYMENT SCREEN
+  if (pendingPayment) {
+    return (
+      <PaymentForm
+        token={authToken}
+        order={pendingPayment}
+        onBack={() => setPendingPayment(null)}
+        onSuccess={() => {
+          setPendingPayment(null);
+          setShowMyOrders(true);
+        }}
+      />
+    );
+  }
+
   // CUSTOMER ORDER HISTORY
   if (showMyOrders) {
     return (
@@ -356,7 +560,7 @@ function App() {
 
   // CUSTOMER HOMEPAGE
   return (
-    <div className="pharmacy">
+    <div className={`pharmacy ${darkMode ? 'dark-mode' : ''}`}>
 
       {/* NAVIGATION */}
       <header className="navbar">
@@ -367,9 +571,9 @@ function App() {
         </a>
 
         <nav>
-          <a href="#home">Home</a>
-          <a href="#products">Medicines</a>
-          <a href="#about">About</a>
+          <a href="#home">{t.home}</a>
+          <a href="#products">{t.medicines}</a>
+          <a href="#about">{t.about}</a>
 
           <button
             className="admin-link"
@@ -382,7 +586,7 @@ function App() {
               }
             }}
           >
-            My Orders
+            {t.myOrders}
           </button>
 
           <button
@@ -390,95 +594,162 @@ function App() {
             type="button"
             onClick={() => setShowAdmin(true)}
           >
-            Admin
+            {t.admin}
           </button>
         </nav>
 
         <div className="cart-button">
-          🛒 Cart <span>{cartCount}</span>
+          🛒 {t.cart} <span>{cartCount}</span>
         </div>
 
-        {currentUser ? (
-          <div className="customer-account">
-            <span>
-              👤 {currentUser.full_name || currentUser.name || 'Customer'}
-            </span>
+        <div className="customer-account">
+          {currentUser ? (
+            <>
+              <span>
+                👤 {currentUser.full_name || currentUser.name || 'Customer'}
+              </span>
 
-            <button type="button" onClick={handleLogout}>
-              Logout
-            </button>
-          </div>
-        ) : (
-          <div className="customer-account">
-            <button
-              type="button"
-              onClick={() => setAuthPage('login')}
-            >
-              Login
-            </button>
+              <button type="button" onClick={handleLogout}>
+                {t.logout}
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => setAuthPage('login')}
+              >
+                {t.login}
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setAuthPage('register')}
-            >
-              Register
-            </button>
-          </div>
-        )}
+              <button
+                type="button"
+                onClick={() => setAuthPage('register')}
+              >
+                {t.register}
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* LANGUAGE AND DARK MODE */}
+        <div className="display-settings">
+          <select
+            value={language}
+            onChange={event => setLanguage(event.target.value)}
+            aria-label="Select language"
+          >
+            <option value="English">English</option>
+            <option value="AfaanOromoo">Afaan Oromoo</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() => setDarkMode(previous => !previous)}
+          >
+            {darkMode ? '☀️ Light' : `🌙 ${t.theme}`}
+          </button>
+        </div>
 
       </header>
 
       <main>
 
-        {/* HERO */}
-        <section className="hero" id="home">
+       {/* MODERN PHARMACY HERO */}
+<section className="hero modern-hero" id="home">
+  <div className="hero-content modern-hero-content">
+    <p className="eyebrow">WELCOME TO HARAMAYA ONLINE PHARMACY</p>
 
-          <div className="hero-content">
+    <h1>
+      Your Trusted <span>Online Pharmacy</span>
+    </h1>
 
-            <p className="eyebrow">
-              WELCOME TO HARAMAYA ONLINE PHARMACY
-            </p>
+    <p className="hero-description">
+      Safe medicines, convenient ordering, and healthcare products
+      in one place. Explore our catalog and get the medicines you need.
+    </p>
 
-            <h1>
-              Your Health, <span>Our Priority.</span>
-            </h1>
+    <div className="hero-actions">
+      <a href="#products" className="shop-button">
+        ✚ Shop Medicines
+      </a>
 
-            <p className="hero-description">
-              Explore our medicine catalog and find the healthcare
-              products you need, conveniently in one place.
-            </p>
+      <a href="#cart" className="upload-prescription-button">
+        ↑ Upload Prescription
+      </a>
+    </div>
 
-            <a href="#products" className="shop-button">
-              Explore Medicines →
-            </a>
+    <div className="hero-stats">
+      <div>
+        <strong>{products.length}+</strong>
+        <small>Products</small>
+      </div>
 
-            <div className="hero-stats">
-              <div>
-                <strong>{products.length}+</strong>
-                <small>Products</small>
-              </div>
+      <div>
+        <strong>ETB</strong>
+        <small>Local Currency</small>
+      </div>
 
-              <div>
-                <strong>ETB</strong>
-                <small>Local currency</small>
-              </div>
+      <div>
+        <strong>24/7</strong>
+        <small>Online Access</small>
+      </div>
+    </div>
+  </div>
 
-              <div>
-                <strong>24/7</strong>
-                <small>Online access</small>
-              </div>
-            </div>
+  <div className="modern-hero-image">
+    <img
+      src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=85"
+      alt="Healthcare professional"
+    />
 
-          </div>
+    <div className="hero-image-label">
+      <span>✚</span>
+      Your Health Matters
+    </div>
+  </div>
+</section>
 
-          <div className="hero-illustration">
-            <div className="medical-circle">
-              <span>✚</span>
-              <div>YOUR HEALTH MATTERS</div>
-            </div>
-          </div>
+{/* HEALTH CONCERNS */}
+<section className="health-concerns">
+  <div className="health-heading">
+    <div>
+      <p className="eyebrow">HEALTHCARE CATEGORIES</p>
+      <h2>Shop by Health Concerns</h2>
+      <p>Explore products by healthcare category.</p>
+    </div>
 
-        </section>
+    <a href="#products">View All →</a>
+  </div>
+
+  <div className="health-category-grid">
+    {[
+      { icon: '❤️', name: 'Heart Health', term: 'heart' },
+      { icon: '🫁', name: 'Respiratory', term: 'respiratory' },
+      { icon: '🩺', name: 'General Health', term: 'health' },
+      { icon: '🦷', name: 'Dental Care', term: 'dental' },
+      { icon: '🧴', name: 'Skin Care', term: 'skin' },
+      { icon: '💊', name: 'Medicines', term: 'medicine' }
+    ].map(item => (
+      <button
+        type="button"
+        className="health-category-card"
+        key={item.name}
+        onClick={() => {
+          setSearch(item.term);
+          setCategory('All');
+          setShowFavourites(false);
+          document.getElementById('products')?.scrollIntoView({
+            behavior: 'smooth'
+          });
+        }}
+      >
+        <span>{item.icon}</span>
+        <strong>{item.name}</strong>
+      </button>
+    ))}
+  </div>
+</section>
 
         {/* MEDICINES */}
         <section className="products-section" id="products">
@@ -487,28 +758,26 @@ function App() {
 
             <div>
               <p className="eyebrow">
-                OUR PHARMACY CATALOG
+                {t.catalog}
               </p>
 
-              <h2>Explore Our Medicines</h2>
+              <h2>{t.exploreMedicines}</h2>
 
-              <p>
-                Products loaded directly from your MySQL database.
-              </p>
+              <p>{t.database}</p>
             </div>
 
             <div className="product-count">
-              {products.length} products available
+              {products.length} {t.available}
             </div>
 
           </div>
 
-          {/* SEARCH */}
+          {/* SEARCH AND FILTERS */}
           <div className="filters">
 
             <input
               type="search"
-              placeholder="Search medicine name or category..."
+              placeholder={t.search}
               value={search}
               onChange={event => setSearch(event.target.value)}
             />
@@ -519,15 +788,36 @@ function App() {
             >
               {categories.map(item => (
                 <option key={item} value={item}>
-                  {item}
+                  {item === 'All' ? t.all : item}
                 </option>
               ))}
             </select>
 
+            {/* PRICE SORTING */}
+            <select
+              value={sortOrder}
+              onChange={event => setSortOrder(event.target.value)}
+              aria-label="Sort medicines by price"
+            >
+              <option value="default">{t.defaultSort}</option>
+              <option value="low-high">{t.lowHigh}</option>
+              <option value="high-low">{t.highLow}</option>
+            </select>
+
+            {/* FAVOURITES FILTER */}
+            <button
+              type="button"
+              className="favourites-filter"
+              onClick={() => setShowFavourites(previous => !previous)}
+            >
+              ❤️ {showFavourites ? t.allMedicines : t.favourites}
+              {' '}({favourites.length})
+            </button>
+
           </div>
 
           {loading && (
-            <p className="message">Loading medicines...</p>
+            <p className="message">{t.loading}</p>
           )}
 
           {error && (
@@ -543,14 +833,14 @@ function App() {
             </div>
           )}
 
-          {!loading && !error && filteredProducts.length === 0 && (
-            <p className="message">No medicines found.</p>
+          {!loading && !error && sortedProducts.length === 0 && (
+            <p className="message">{t.noMedicines}</p>
           )}
 
           {/* PRODUCT CARDS */}
           <div className="product-grid">
 
-            {filteredProducts.map(product => (
+            {sortedProducts.map(product => (
               <article
                 className="product-card"
                 key={product.product_id}
@@ -558,20 +848,46 @@ function App() {
 
                 <div className="product-image">
 
-                  {product.image_url ? (
-                    <img
-                      src={product.image_url}
-                      alt={product.name}
-                    />
-                  ) : (
-                    <span>💊</span>
-                  )}
+                  {/* MEDICINE IMAGE OR FALLBACK ICON */}
+                {product.image_url ? (
+  <img
+    src={getProductImageUrl(product.image_url)}
+    alt={product.name}
+    onLoad={() => {
+      console.log('IMAGE LOADED:', product.name);
+    }}
+    onError={event => {
+      console.error(
+        'IMAGE FAILED:',
+        product.name,
+        event.currentTarget.src
+      );
+    }}
+  />
+) : (
+  <span>💊</span>
+)}
 
                   {Number(product.requires_prescription) === 1 && (
                     <span className="prescription">
-                      Prescription required
+                      {t.prescriptionRequired}
                     </span>
                   )}
+
+                  {/* FAVOURITE BUTTON */}
+                  <button
+                    type="button"
+                    className={`favourite-button ${
+                      favourites.includes(product.product_id)
+                        ? 'favourite-active'
+                        : ''
+                    }`}
+                    onClick={() => toggleFavourite(product.product_id)}
+                    aria-label="Add or remove favourite"
+                    title="Add or remove favourite"
+                  >
+                    {favourites.includes(product.product_id) ? '❤️' : '🤍'}
+                  </button>
 
                 </div>
 
@@ -594,10 +910,19 @@ function App() {
                     </strong>
 
                     <small>
-                      Stock: {product.stock_quantity}
+                      {t.stock}: {product.stock_quantity}
                     </small>
 
                   </div>
+
+                  {/* VIEW DETAILS */}
+                  <button
+                    className="details-button"
+                    type="button"
+                    onClick={() => setSelectedProduct(product)}
+                  >
+                    {t.details}
+                  </button>
 
                   <button
                     className="add-button"
@@ -606,8 +931,8 @@ function App() {
                     disabled={product.stock_quantity <= 0}
                   >
                     {product.stock_quantity > 0
-                      ? '＋ Add to Cart'
-                      : 'Out of Stock'}
+                      ? t.addCart
+                      : t.outOfStock}
                   </button>
 
                 </div>
@@ -619,13 +944,101 @@ function App() {
 
         </section>
 
+        {/* MEDICINE DETAILS POPUP */}
+        {selectedProduct && (
+          <div
+            className="medicine-modal-overlay"
+            onClick={() => setSelectedProduct(null)}
+          >
+            <div
+              className="medicine-modal"
+              onClick={event => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="modal-close"
+                onClick={() => setSelectedProduct(null)}
+              >
+                ×
+              </button>
+
+              {/* MEDICINE DETAILS IMAGE */}
+              {selectedProduct.image_url ? (
+                <img
+                  className="modal-product-image"
+                  src={getProductImageUrl(selectedProduct.image_url)}
+                  alt={selectedProduct.name}
+                  onError={event => {
+                    event.currentTarget.style.display = 'none';
+                  }}
+                />
+              ) : (
+                <div className="modal-product-placeholder">💊</div>
+              )}
+
+              <h2>{selectedProduct.name}</h2>
+
+              <p>
+                <strong>{t.genericName}: </strong>
+                {selectedProduct.generic_name || 'Not specified'}
+              </p>
+
+              <p>
+                <strong>{t.category}: </strong>
+                {selectedProduct.category || 'Not specified'}
+              </p>
+
+              <p>
+                <strong>{t.price}: </strong>
+                ETB {Number(selectedProduct.price_etb).toFixed(2)}
+              </p>
+
+              <p>
+                <strong>{t.stock}: </strong>
+                {selectedProduct.stock_quantity}
+              </p>
+
+              <p>
+                <strong>{t.descriptionLabel}: </strong>
+                {selectedProduct.description || 'No additional description available.'}
+              </p>
+
+              {Number(selectedProduct.requires_prescription) === 1 && (
+                <p className="prescription-notice">
+                  📋 {t.prescriptionRequired}
+                </p>
+              )}
+
+              <button
+                type="button"
+                className="add-button"
+                disabled={selectedProduct.stock_quantity <= 0}
+                onClick={() => {
+                  addToCart(selectedProduct);
+                  setSelectedProduct(null);
+                }}
+              >
+                {t.addCart}
+              </button>
+
+              <button
+                type="button"
+                className="details-button"
+                onClick={() => setSelectedProduct(null)}
+              >
+                {t.close}
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* SHOPPING CART */}
         <section className="cart-section" id="cart">
 
-          <h2>Your Shopping Cart 🛒</h2>
+          <h2>{t.cart} 🛒</h2>
 
           {cart.length === 0 ? (
-            <p>Your cart is empty. Add some products!</p>
+            <p>{t.emptyCart}</p>
           ) : (
             <>
               {cart.map(item => (
@@ -648,14 +1061,14 @@ function App() {
                     type="button"
                     onClick={() => removeFromCart(item.product_id)}
                   >
-                    Remove
+                    {t.remove}
                   </button>
 
                 </div>
               ))}
 
               <h3>
-                Total: ETB {cartTotal.toFixed(2)}
+                {t.total}: ETB {cartTotal.toFixed(2)}
               </h3>
             </>
           )}
@@ -664,17 +1077,15 @@ function App() {
           {cart.length > 0 && (
             <div className="checkout-form">
 
-              <h3>Customer Information</h3>
+              <h3>{t.customerInfo}</h3>
 
               {!currentUser && (
-                <p>
-                  Please log in or register before placing your order.
-                </p>
+                <p>{t.loginBeforeOrder}</p>
               )}
 
               <input
                 type="text"
-                placeholder="Your Full Name"
+                placeholder={t.fullName}
                 value={customerName}
                 onChange={e => setCustomerName(e.target.value)}
                 required
@@ -682,14 +1093,14 @@ function App() {
 
               <input
                 type="tel"
-                placeholder="Phone Number"
+                placeholder={t.phone}
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
                 required
               />
 
               <textarea
-                placeholder="Delivery Address"
+                placeholder={t.address}
                 value={address}
                 onChange={e => setAddress(e.target.value)}
                 required
@@ -699,15 +1110,12 @@ function App() {
               {requiresPrescription && (
                 <div className="prescription-upload">
 
-                  <h3>📋 Medical Prescription</h3>
+                  <h3>📋 {t.prescription}</h3>
 
-                  <p>
-                    Your cart contains medicine that requires a prescription.
-                    Please upload a clear image of your prescription.
-                  </p>
+                  <p>{t.prescriptionDescription}</p>
 
                   <label htmlFor="prescription-file">
-                    Select Prescription Image
+                    {t.selectPrescription}
                   </label>
 
                   <input
@@ -717,14 +1125,12 @@ function App() {
                     onChange={handlePrescriptionChange}
                   />
 
-                  <small>
-                    Accepted formats: JPG, PNG, WEBP. Maximum size: 5 MB.
-                  </small>
+                  <small>{t.prescriptionFormats}</small>
 
                   {prescriptionPreview && (
                     <div className="prescription-preview">
 
-                      <p>Prescription preview:</p>
+                      <p>{t.preview}</p>
 
                       <img
                         src={prescriptionPreview}
@@ -751,7 +1157,7 @@ function App() {
                           if (input) input.value = '';
                         }}
                       >
-                        Remove Image
+                        {t.removeImage}
                       </button>
 
                     </div>
@@ -759,7 +1165,7 @@ function App() {
 
                   {!prescriptionFile && (
                     <p className="error-message">
-                      Prescription image is required for this order.
+                      {t.prescriptionMissing}
                     </p>
                   )}
 
@@ -769,11 +1175,9 @@ function App() {
               <button
                 type="button"
                 onClick={placeOrder}
-               disabled={placingOrder}
+                disabled={placingOrder}
               >
-                {placingOrder
-                  ? 'Placing Order...'
-                  : 'Place Order'}
+                {placingOrder ? t.placing : t.placeOrder}
               </button>
 
               {orderMessage && (
@@ -796,12 +1200,9 @@ function App() {
         {/* ABOUT */}
         <section className="about-section" id="about">
 
-          <h2>Haramaya Online Pharmacy</h2>
+          <h2>{t.aboutTitle}</h2>
 
-          <p>
-            A database management system project for convenient
-            online pharmacy catalog browsing and ordering.
-          </p>
+          <p>{t.aboutDescription}</p>
 
         </section>
 

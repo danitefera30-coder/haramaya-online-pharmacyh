@@ -1613,3 +1613,35 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+
+/* MEDICINE EXPIRY STATUS */
+.expiry-status {
+  display: inline-block;
+  margin: 10px 0 4px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.expiry-expired {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.expiry-soon {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.expiry-normal {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.expiry-unknown {
+  color: #475569;
+  background: #e2e8f0;
+}

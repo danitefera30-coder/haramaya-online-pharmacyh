@@ -1,9 +1,7 @@
 
 import { useState } from 'react';
 import './Auth.css';
-
-const API_URL = 'http://10.232.95.15:3000/api';
-
+const API_URL = 'http://localhost:3000/api';
 function Login({ onLogin, onRegister, onBack }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

@@ -2,8 +2,10 @@
 import { useState } from 'react';
 import './AdminDashboard.css';
 
-const API_URL = 'http://10.232.95.15:3000/api';
+const API_URL = 'http://localhost:3000/api';
 const LOW_STOCK_LIMIT = 10;
+const EXPIRY_WARNING_DAYS = 30;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const translations = {
   English: {
@@ -376,7 +378,8 @@ const initialMedicineForm = {
   price_etb: '',
   stock_quantity: '',
   image_url: '',
-  requires_prescription: false
+  requires_prescription: false,
+  expiry_date: ''
 };
 
 function AdminDashboard({ onBack }) {
@@ -388,6 +391,13 @@ function AdminDashboard({ onBack }) {
 
   const [orders, setOrders] = useState([]);
   const [medicines, setMedicines] = useState([]);
+
+  const [payments, setPayments] = useState([]);
+  const [paymentNotes, setPaymentNotes] = useState({});
+  const [paymentBusyId, setPaymentBusyId] = useState(null);
+  const [paymentReceiptPreview, setPaymentReceiptPreview] = useState('');
+  const [receivingAccounts, setReceivingAccounts] = useState([]);
+  const [accountBusyId, setAccountBusyId] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -407,17 +417,20 @@ function AdminDashboard({ onBack }) {
     ...initialMedicineForm
   });
 
+  // NEW: MEDICINE IMAGE UPLOAD STATE
+  const [medicineImage, setMedicineImage] = useState(null);
+  const [medicineImagePreview, setMedicineImagePreview] = useState('');
+
   const t = translations[language] || translations.English;
   const isArabic = language === 'Arabic';
 
- 
-const statuses = [
-  'Pending',
-  'Confirmed',
-  'Processing',
-  'Delivered',
-  'Cancelled'
-];
+  const statuses = [
+    'Pending',
+    'Confirmed',
+    'Processing',
+    'Delivered',
+    'Cancelled'
+  ];
 
   const pendingOrders = orders.filter(
     order => order.order_status === 'Pending'
@@ -427,9 +440,17 @@ const statuses = [
     order => order.order_status === 'Delivered'
   ).length;
 
-  const confirmedOrders = orders.filter(order => order.order_status === 'Confirmed').length;
-  const processingOrders = orders.filter(order => order.order_status === 'Processing').length;
-  const cancelledOrders = orders.filter(order => order.order_status === 'Cancelled').length;
+  const confirmedOrders = orders.filter(
+    order => order.order_status === 'Confirmed'
+  ).length;
+
+  const processingOrders = orders.filter(
+    order => order.order_status === 'Processing'
+  ).length;
+
+  const cancelledOrders = orders.filter(
+    order => order.order_status === 'Cancelled'
+  ).length;
 
   const totalSales = orders
     .filter(order => order.order_status !== 'Cancelled')
@@ -438,13 +459,14 @@ const statuses = [
       0
     );
 
-  // REPORT ANALYTICS: cancelled orders are excluded from sales and best sellers.
+  // REPORT ANALYTICS
   const bestSellingMedicines = Object.values(
     orders
       .filter(order => order.order_status !== 'Cancelled')
       .reduce((summary, order) => {
         (order.items || []).forEach(item => {
           const id = item.product_id || item.name || item.product_name || 'unknown';
+
           if (!summary[id]) {
             summary[id] = {
               id,
@@ -453,10 +475,12 @@ const statuses = [
               revenue: 0
             };
           }
+
           const quantity = Number(item.quantity || 0);
           summary[id].quantity += quantity;
           summary[id].revenue += quantity * Number(item.unit_price || 0);
         });
+
         return summary;
       }, {})
   ).sort((a, b) => b.quantity - a.quantity);
@@ -469,7 +493,7 @@ const statuses = [
     { label: 'Cancelled', count: cancelledOrders }
   ];
 
-  // INVENTORY ALERTS: medicines with 10 or fewer units need attention.
+  // INVENTORY ALERTS
   const lowStockMedicines = medicines.filter(medicine => {
     const quantity = Number(medicine.stock_quantity || 0);
     return quantity > 0 && quantity <= LOW_STOCK_LIMIT;
@@ -483,7 +507,64 @@ const statuses = [
     medicine => Number(medicine.stock_quantity || 0) > LOW_STOCK_LIMIT
   ).length;
 
-  const totalInventoryAlerts = lowStockMedicines.length + outOfStockMedicines.length;
+  // MEDICINE EXPIRY DATE CALCULATIONS
+  function getExpiryInfo(expiryDate) {
+    if (!expiryDate) return null;
+
+    const dateText = String(expiryDate).slice(0, 10);
+    const parts = dateText.split('-').map(Number);
+
+    if (
+      parts.length !== 3 ||
+      !parts[0] ||
+      !parts[1] ||
+      !parts[2]
+    ) {
+      return null;
+    }
+
+    const expiryTime = Date.UTC(
+      parts[0],
+      parts[1] - 1,
+      parts[2]
+    );
+
+    const today = new Date();
+
+    const todayTime = Date.UTC(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
+
+    return {
+      date: dateText,
+      days: Math.ceil((expiryTime - todayTime) / 86400000)
+    };
+  }
+
+  const expiredMedicines = medicines.filter(medicine => {
+    const expiry = getExpiryInfo(medicine.expiry_date);
+    return expiry !== null && expiry.days < 0;
+  });
+
+  const expiringSoonMedicines = medicines.filter(medicine => {
+    const expiry = getExpiryInfo(medicine.expiry_date);
+
+    return (
+      expiry !== null &&
+      expiry.days >= 0 &&
+      expiry.days <= EXPIRY_WARNING_DAYS
+    );
+  });
+
+  const expiryAlertCount =
+    expiredMedicines.length + expiringSoonMedicines.length;
+
+  const totalInventoryAlerts =
+    lowStockMedicines.length +
+    outOfStockMedicines.length +
+    expiryAlertCount;
 
   const filteredMedicines = medicines.filter(medicine => {
     const searchText = medicineSearch.toLowerCase();
@@ -538,7 +619,11 @@ const statuses = [
 
       await Promise.all([
         loadOrders(data.token),
-        loadMedicines()
+        loadMedicines(),
+        loadPayments(data.token),
+        ...(data.user.role === 'admin'
+          ? [loadReceivingAccounts(data.token)]
+          : [])
       ]);
 
     } catch (error) {
@@ -550,6 +635,18 @@ const statuses = [
 
   // LOGOUT
   function logout() {
+    if (paymentReceiptPreview) {
+      URL.revokeObjectURL(paymentReceiptPreview);
+    }
+
+    if (prescriptionPreview) {
+      URL.revokeObjectURL(prescriptionPreview);
+    }
+
+    if (medicineImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(medicineImagePreview);
+    }
+
     setToken('');
     setEmail('');
     setPassword('');
@@ -557,8 +654,19 @@ const statuses = [
     setAdminRole('');
     setOrders([]);
     setMedicines([]);
+    setPayments([]);
+    setReceivingAccounts([]);
+    setAccountBusyId(null);
+    setPaymentNotes({});
+    setPaymentBusyId(null);
+    setPaymentReceiptPreview('');
+    setPrescriptionPreview('');
+    setPrescriptionNotes({});
+    setPrescriptionBusyId(null);
     setEditingId(null);
     setMedicineForm({ ...initialMedicineForm });
+    setMedicineImage(null);
+    setMedicineImagePreview('');
     setActivePage('Dashboard');
     setMessage('');
   }
@@ -587,6 +695,92 @@ const statuses = [
     }
   }
 
+  // LOAD PAYMENTS
+  async function loadPayments(authToken = token) {
+    try {
+      const response = await fetch(`${API_URL}/payments`, {
+        headers: {
+          Authorization: `Bearer ${authToken}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not load payments.');
+      }
+
+      setPayments(
+        Array.isArray(data) ? data : data.payments || []
+      );
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // LOAD RECEIVING ACCOUNTS (ADMIN ONLY)
+  async function loadReceivingAccounts(authToken = token) {
+    try {
+      const response = await fetch(`${API_URL}/payments/accounts/manage`, {
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not load receiving accounts.');
+      }
+      setReceivingAccounts(Array.isArray(data) ? data : []);
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // SAVE RECEIVING ACCOUNT
+  async function saveReceivingAccount(account) {
+    if (!String(account.account_number || '').trim()) {
+      showMessage('Please enter a receiving account number.', 'error');
+      return;
+    }
+
+    setAccountBusyId(account.account_id);
+    try {
+      const response = await fetch(
+        `${API_URL}/payments/accounts/${account.account_id}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            account_name: account.account_name || '',
+            account_number: String(account.account_number).trim(),
+            account_holder: account.account_holder || '',
+            is_active: Boolean(Number(account.is_active))
+          })
+        }
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not update account.');
+      }
+      showMessage(`${account.payment_method} receiving account saved successfully.`);
+      await loadReceivingAccounts();
+    } catch (error) {
+      showMessage(error.message, 'error');
+    } finally {
+      setAccountBusyId(null);
+    }
+  }
+
+  function handleReceivingAccountChange(id, field, value) {
+    setReceivingAccounts(previous =>
+      previous.map(account =>
+        account.account_id === id ? { ...account, [field]: value } : account
+      )
+    );
+  }
+
   // LOAD MEDICINES
   async function loadMedicines() {
     try {
@@ -613,7 +807,9 @@ const statuses = [
 
     await Promise.all([
       loadOrders(),
-      loadMedicines()
+      loadMedicines(),
+      loadPayments(),
+      ...(adminRole === 'admin' ? [loadReceivingAccounts()] : [])
     ]);
 
     setLoading(false);
@@ -625,89 +821,117 @@ const statuses = [
     setMessage('');
     setEditingId(null);
     setMedicineForm({ ...initialMedicineForm });
-  }
 
- 
-// UPDATE ORDER STATUS
-async function updateStatus(orderId, newStatus) {
-    console.log('ORDER ID:', orderId);
-console.log('SELECTED STATUS:', newStatus);
-  try {
-    const response = await fetch(
-      `${API_URL}/orders/${orderId}/status`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          order_status: newStatus
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Could not update order status.');
+    if (medicineImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(medicineImagePreview);
     }
 
-    showMessage('Order status updated successfully!');
-    await loadOrders();
-
-  } catch (error) {
-    console.error('Status update error:', error);
-    showMessage(error.message || 'Something went wrong.', 'error');
+    setMedicineImage(null);
+    setMedicineImagePreview('');
   }
-}
 
+  // UPDATE ORDER STATUS
+  async function updateStatus(orderId, newStatus) {
+    try {
+      const response = await fetch(
+        `${API_URL}/orders/${orderId}/status`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            order_status: newStatus
+          })
+        }
+      );
 
-  // VIEW A PRESCRIPTION SECURELY (the endpoint requires the admin token).
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not update order status.');
+      }
+
+      showMessage('Order status updated successfully!');
+      await loadOrders();
+
+    } catch (error) {
+      showMessage(error.message || 'Something went wrong.', 'error');
+    }
+  }
+
+  // VIEW PRESCRIPTION
   async function viewPrescription(orderId) {
     try {
-      const response = await fetch(`${API_URL}/orders/${orderId}/prescription`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await fetch(
+        `${API_URL}/orders/${orderId}/prescription`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.message || 'Could not open prescription.');
       }
+
       const imageBlob = await response.blob();
       const imageUrl = URL.createObjectURL(imageBlob);
+
       setPrescriptionPreview(previous => {
         if (previous) URL.revokeObjectURL(previous);
         return imageUrl;
       });
+
     } catch (error) {
       showMessage(error.message, 'error');
     }
   }
 
-  // APPROVE OR REJECT A CUSTOMER PRESCRIPTION.
+  // REVIEW PRESCRIPTION
   async function reviewPrescription(orderId, decision) {
     const notes = prescriptionNotes[orderId] || '';
+
     if (decision === 'Rejected' && !notes.trim()) {
-      showMessage('Please enter a reason before rejecting the prescription.', 'error');
+      showMessage(
+        'Please enter a reason before rejecting the prescription.',
+        'error'
+      );
       return;
     }
+
     setPrescriptionBusyId(orderId);
+
     try {
-      const response = await fetch(`${API_URL}/orders/${orderId}/prescription-review`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          prescription_status: decision,
-          prescription_notes: notes.trim()
-        })
-      });
+      const response = await fetch(
+        `${API_URL}/orders/${orderId}/prescription-review`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            prescription_status: decision,
+            prescription_notes: notes.trim()
+          })
+        }
+      );
+
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Could not update prescription review.');
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || 'Could not update prescription review.'
+        );
+      }
+
       showMessage(`Prescription ${decision.toLowerCase()} successfully.`);
       await loadOrders();
+
     } catch (error) {
       showMessage(error.message, 'error');
     } finally {
@@ -715,6 +939,87 @@ console.log('SELECTED STATUS:', newStatus);
     }
   }
 
+  // VIEW PAYMENT RECEIPT
+  async function viewPaymentReceipt(paymentId) {
+    try {
+      const response = await fetch(
+        `${API_URL}/payments/${paymentId}/receipt`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || 'Could not open payment receipt.');
+      }
+
+      const imageBlob = await response.blob();
+      const imageUrl = URL.createObjectURL(imageBlob);
+
+      setPaymentReceiptPreview(previous => {
+        if (previous) URL.revokeObjectURL(previous);
+        return imageUrl;
+      });
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
+  }
+
+  // VERIFY OR REJECT PAYMENT
+  async function reviewPayment(paymentId, decision) {
+    const note = paymentNotes[paymentId] || '';
+
+    if (decision === 'Rejected' && !note.trim()) {
+      showMessage(
+        'Please provide a reason before rejecting this payment.',
+        'error'
+      );
+      return;
+    }
+
+    setPaymentBusyId(paymentId);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/payments/${paymentId}/review`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            payment_status: decision,
+            admin_note: note.trim()
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not review payment.');
+      }
+
+      showMessage(
+        data.message || `Payment ${decision.toLowerCase()} successfully.`
+      );
+
+      await Promise.all([
+        loadPayments(),
+        loadOrders()
+      ]);
+
+    } catch (error) {
+      showMessage(error.message, 'error');
+    } finally {
+      setPaymentBusyId(null);
+    }
+  }
 
   // MEDICINE INPUT
   function handleMedicineChange(e) {
@@ -726,11 +1031,105 @@ console.log('SELECTED STATUS:', newStatus);
     }));
   }
 
+  // NEW: MEDICINE IMAGE SELECTION AND VALIDATION
+  function handleMedicineImage(e) {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      showMessage('Please select a valid image file.', 'error');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      showMessage('Medicine image must be smaller than 5 MB.', 'error');
+      e.target.value = '';
+      return;
+    }
+
+    if (medicineImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(medicineImagePreview);
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+
+    setMedicineImage(file);
+    setMedicineImagePreview(previewUrl);
+    showMessage('Medicine image selected successfully!');
+  }
+
+  // NEW: CLEAR MEDICINE IMAGE
+  function clearMedicineImage() {
+    if (medicineImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(medicineImagePreview);
+    }
+
+    setMedicineImage(null);
+    setMedicineImagePreview('');
+
+    setMedicineForm(previous => ({
+      ...previous,
+      image_url: ''
+    }));
+
+    const fileInput = document.getElementById('medicine-image-upload');
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
+  
   // ADD OR UPDATE MEDICINE
   async function saveMedicine(e) {
     e.preventDefault();
 
     try {
+      setLoading(true);
+
+      let uploadedImageUrl = medicineForm.image_url || '';
+
+      // Upload the selected image first
+      if (medicineImage) {
+        const imageData = new FormData();
+        imageData.append('image', medicineImage);
+
+        const imageResponse = await fetch(
+          `${API_URL}/products/upload-image`,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`
+            },
+            body: imageData
+          }
+        );
+
+        const imageResult = await imageResponse.json();
+
+        if (!imageResponse.ok) {
+          throw new Error(
+            imageResult.message || 'Medicine image upload failed.'
+          );
+        }
+
+        uploadedImageUrl = imageResult.image_url;
+      }
+
+      // Save medicine details separately
+      const medicineData = {
+        ...medicineForm,
+        image_url: uploadedImageUrl,
+        price_etb: Number(medicineForm.price_etb),
+        stock_quantity: Number(medicineForm.stock_quantity),
+        requires_prescription: Boolean(
+          medicineForm.requires_prescription
+        ),
+        expiry_date: medicineForm.expiry_date || null
+      };
+
       const url = editingId
         ? `${API_URL}/products/${editingId}`
         : `${API_URL}/products`;
@@ -741,33 +1140,48 @@ console.log('SELECTED STATUS:', newStatus);
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({
-          ...medicineForm,
-          price_etb: Number(medicineForm.price_etb),
-          stock_quantity: Number(medicineForm.stock_quantity)
-        })
+        body: JSON.stringify(medicineData)
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || 'Could not save medicine');
+        throw new Error(
+          data.message || 'Could not save medicine.'
+        );
       }
 
-      showMessage(data.message || 'Medicine saved successfully!');
+      showMessage(
+        editingId
+          ? 'Medicine updated successfully!'
+          : 'Medicine added successfully!',
+        'success'
+      );
 
       setMedicineForm({ ...initialMedicineForm });
+      setMedicineImage(null);
+      setMedicineImagePreview('');
       setEditingId(null);
 
       await loadMedicines();
 
     } catch (error) {
       showMessage(error.message, 'error');
+    } finally {
+      setLoading(false);
     }
   }
 
+
   // EDIT MEDICINE
   function editMedicine(medicine) {
+    if (medicineImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(medicineImagePreview);
+    }
+
+    setMedicineImage(null);
+    setMedicineImagePreview(medicine.image_url || '');
+
     setEditingId(medicine.product_id);
 
     setMedicineForm({
@@ -780,7 +1194,10 @@ console.log('SELECTED STATUS:', newStatus);
       image_url: medicine.image_url || '',
       requires_prescription: Boolean(
         medicine.requires_prescription
-      )
+      ),
+      expiry_date: medicine.expiry_date
+        ? String(medicine.expiry_date).slice(0, 10)
+        : ''
     });
 
     setActivePage('Medicines');
@@ -789,8 +1206,20 @@ console.log('SELECTED STATUS:', newStatus);
 
   // CANCEL EDIT
   function cancelEdit() {
+    if (medicineImagePreview.startsWith('blob:')) {
+      URL.revokeObjectURL(medicineImagePreview);
+    }
+
     setEditingId(null);
     setMedicineForm({ ...initialMedicineForm });
+    setMedicineImage(null);
+    setMedicineImagePreview('');
+
+    const fileInput = document.getElementById('medicine-image-upload');
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
   }
 
   // DELETE MEDICINE
@@ -834,7 +1263,7 @@ console.log('SELECTED STATUS:', newStatus);
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > MAX_IMAGE_SIZE) {
       showMessage('Image must be smaller than 5 MB.', 'error');
       return;
     }
@@ -865,6 +1294,7 @@ console.log('SELECTED STATUS:', newStatus);
           </div>
 
           <div className="login-pills">💊　🩺　✚　💉</div>
+
           <p className="login-footer">
             Your Health, Our Priority
           </p>
@@ -923,6 +1353,7 @@ console.log('SELECTED STATUS:', newStatus);
     { name: 'Medicines', label: t.medicines, icon: '💊' },
     { name: 'Inventory Alerts', label: 'Inventory Alerts', icon: '⚠️' },
     { name: 'Orders', label: t.orders, icon: '▤' },
+    { name: 'Payments', label: 'Payments', icon: '💳' },
     { name: 'Reports', label: t.reports || 'Sales Reports', icon: '📊' },
     { name: 'My Profile', label: t.profile, icon: '👤' },
     { name: 'Settings', label: t.settings, icon: '⚙' },
@@ -952,9 +1383,7 @@ console.log('SELECTED STATUS:', newStatus);
             <button
               type="button"
               key={item.name}
-              className={
-                activePage === item.name ? 'active' : ''
-              }
+              className={activePage === item.name ? 'active' : ''}
               onClick={() => navigateTo(item.name)}
             >
               <span className="menu-icon">{item.icon}</span>
@@ -1006,7 +1435,13 @@ console.log('SELECTED STATUS:', newStatus);
         {/* TOP BAR */}
         <header className="new-admin-topbar">
           <div>
-            <h1>{t[activePage === 'My Profile' ? 'profile' : activePage.toLowerCase()] || activePage}</h1>
+            <h1>
+              {t[
+                activePage === 'My Profile'
+                  ? 'profile'
+                  : activePage.toLowerCase()
+              ] || activePage}
+            </h1>
             <p>{t.welcome}, {adminName}</p>
           </div>
 
@@ -1106,10 +1541,49 @@ console.log('SELECTED STATUS:', newStatus);
                   className="text-action"
                   onClick={() => navigateTo('Inventory Alerts')}
                 >
-                  View low/out-of-stock medicines →
+                  View inventory alerts →
                 </button>
               </div>
 
+            </div>
+
+            <div className="content-card" style={{
+              marginBottom: 22,
+              background: 'linear-gradient(120deg, #f8fbff, #f0fdfa)',
+              border: '1px solid #dbeafe'
+            }}>
+              <div className="section-heading">
+                <div>
+                  <h2>📈 Pharmacy Overview</h2>
+                  <p>Quick view of order progress and stock health</p>
+                </div>
+              </div>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
+                gap: 12
+              }}>
+                {[
+                  { label: 'Confirmed', value: confirmedOrders, color: '#2563eb', bg: '#dbeafe' },
+                  { label: 'Processing', value: processingOrders, color: '#7c3aed', bg: '#ede9fe' },
+                  { label: 'Delivered', value: deliveredOrders, color: '#047857', bg: '#d1fae5' },
+                  { label: 'Cancelled', value: cancelledOrders, color: '#b91c1c', bg: '#fee2e2' },
+                  { label: 'Low stock', value: lowStockMedicines.length, color: '#b45309', bg: '#fef3c7' },
+                  { label: 'Out of stock', value: outOfStockMedicines.length, color: '#b91c1c', bg: '#fee2e2' }
+                ].map(item => (
+                  <div key={item.label} style={{
+                    padding: 14,
+                    borderRadius: 12,
+                    background: item.bg,
+                    color: item.color
+                  }}>
+                    <div style={{ fontSize: 12, fontWeight: 700 }}>{item.label}</div>
+                    <strong style={{ display: 'block', fontSize: 25, marginTop: 5 }}>
+                      {item.value}
+                    </strong>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="content-card">
@@ -1249,15 +1723,112 @@ console.log('SELECTED STATUS:', newStatus);
                     />
                   </div>
 
+                  {/* EXPIRY DATE INPUT */}
                   <div className="form-field">
-                    <label>{t.imageUrl}</label>
+                    <label>Expiry Date</label>
                     <input
-                      name="image_url"
-                      value={medicineForm.image_url}
+                      name="expiry_date"
+                      type="date"
+                      value={medicineForm.expiry_date}
                       onChange={handleMedicineChange}
-                      placeholder="https://example.com/image.jpg"
                     />
                   </div>
+
+                  {/* MEDICINE IMAGE FILE UPLOAD */}
+                  <div className="form-field full-width">
+                    <label>Medicine Image</label>
+
+                    <input
+                      id="medicine-image-upload"
+                      type="file"
+                      accept="image/*"
+                      onChange={handleMedicineImage}
+                    />
+
+                    <small>
+                      Select an image from your computer. Image files only,
+                      maximum size 5 MB.
+                    </small>
+
+                    {/* IMAGE PREVIEW */}
+                    {(medicineImagePreview || medicineForm.image_url) && (
+                      <div
+                        style={{
+                          marginTop: 14,
+                          padding: 12,
+                          border: '1px solid #dce4ed',
+                          borderRadius: 12,
+                          maxWidth: 260,
+                          background: '#f8fafc'
+                        }}
+                      >
+                        <p style={{
+                          margin: '0 0 10px',
+                          fontWeight: 700
+                        }}>
+                          Image Preview
+                        </p>
+
+                        <img
+                          src={
+                            medicineImagePreview ||
+                            medicineForm.image_url
+                          }
+                          alt="Medicine preview"
+                          style={{
+                            display: 'block',
+                            width: '100%',
+                            height: 170,
+                            objectFit: 'contain',
+                            borderRadius: 8,
+                            background: '#ffffff'
+                          }}
+                          onError={e => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+
+                        <button
+                          type="button"
+                          onClick={clearMedicineImage}
+                          style={{
+                            marginTop: 10,
+                            padding: '7px 12px',
+                            border: 'none',
+                            borderRadius: 7,
+                            cursor: 'pointer',
+                            background: '#fee2e2',
+                            color: '#b91c1c',
+                            fontWeight: 600
+                          }}
+                        >
+                          Remove Image
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="form-field" style={{ marginTop: 14 }}>
+                      <label>{t.imageUrl}</label>
+                      <input
+                      name="image_url"
+value={medicineForm.image_url}
+onChange={e => {
+  handleMedicineChange(e);
+
+  if (medicineImagePreview.startsWith('blob:')) {
+    URL.revokeObjectURL(medicineImagePreview);
+  }
+
+  setMedicineImage(null);
+  setMedicineImagePreview('');
+}}
+placeholder="https://example.com/image.jpg"
+/>
+<small>
+  You can use an image URL instead of uploading a file.
+</small>
+</div>
+</div>
 
                   <div className="form-field full-width">
                     <label>{t.description}</label>
@@ -1321,61 +1892,118 @@ console.log('SELECTED STATUS:', newStatus);
                 </div>
               ) : (
                 <div className="medicine-grid">
-                  {filteredMedicines.map(medicine => (
-                    <article
-                      className="medicine-card"
-                      key={medicine.product_id}
-                    >
-                      <div className="medicine-card-icon">💊</div>
-                      <h3>{medicine.name}</h3>
-                      <p>{medicine.generic_name || 'Generic name not specified'}</p>
-                      <span className="medicine-category">
-                        {medicine.category}
-                      </span>
+                  {filteredMedicines.map(medicine => {
+                    const expiry = getExpiryInfo(medicine.expiry_date);
 
-                      <div className="medicine-details">
-                        <strong>
-                          {Number(medicine.price_etb || 0).toLocaleString()} ETB
-                        </strong>
-                        <span>{t.stock}: {medicine.stock_quantity}</span>
-                      </div>
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          marginTop: 8,
-                          padding: '5px 10px',
-                          borderRadius: 20,
-                          fontSize: 12,
-                          fontWeight: 700,
-                          color: Number(medicine.stock_quantity || 0) <= 0 ? '#b91c1c' : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT ? '#92400e' : '#166534',
-                          background: Number(medicine.stock_quantity || 0) <= 0 ? '#fee2e2' : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT ? '#fef3c7' : '#dcfce7'
-                        }}
+                    return (
+                      <article
+                        className="medicine-card"
+                        key={medicine.product_id}
                       >
-                        {Number(medicine.stock_quantity || 0) <= 0
-                          ? 'Out of Stock'
-                          : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT
-                            ? 'Low Stock'
-                            : 'In Stock'}
-                      </span>
+                        {/* MEDICINE IMAGE OR FALLBACK ICON */}
+                        {medicine.image_url ? (
+                          <img
+                           src={
+  medicine.image_url?.startsWith('http')
+    ? medicine.image_url
+    : `http://10.232.95.15:3000${medicine.image_url}`
+}
+                            alt={medicine.name}
+                            className="medicine-card-image"
+                            style={{
+                              width: '100%',
+                              height: 170,
+                              objectFit: 'contain',
+                              borderRadius: 10,
+                              background: '#f8fafc',
+                              marginBottom: 12
+                            }}
+                            onError={e => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <div className="medicine-card-icon">💊</div>
+                        )}
 
-                      <div className="medicine-card-actions">
-                        <button
-                          type="button"
-                          onClick={() => editMedicine(medicine)}
-                        >
-                          ✎ {t.edit}
-                        </button>
+                        <h3>{medicine.name}</h3>
+                        <p>{medicine.generic_name || 'Generic name not specified'}</p>
+                        <span className="medicine-category">
+                          {medicine.category}
+                        </span>
 
-                        <button
-                          type="button"
-                          className="delete-button"
-                          onClick={() => deleteMedicine(medicine.product_id)}
+                        <div className="medicine-details">
+                          <strong>
+                            {Number(medicine.price_etb || 0).toLocaleString()} ETB
+                          </strong>
+                          <span>{t.stock}: {medicine.stock_quantity}</span>
+                        </div>
+
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            marginTop: 8,
+                            padding: '5px 10px',
+                            borderRadius: 20,
+                            fontSize: 12,
+                            fontWeight: 700,
+                            color: Number(medicine.stock_quantity || 0) <= 0
+                              ? '#b91c1c'
+                              : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT
+                                ? '#92400e'
+                                : '#166534',
+                            background: Number(medicine.stock_quantity || 0) <= 0
+                              ? '#fee2e2'
+                              : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT
+                                ? '#fef3c7'
+                                : '#dcfce7'
+                          }}
                         >
-                          × {t.delete}
-                        </button>
-                      </div>
-                    </article>
-                  ))}
+                          {Number(medicine.stock_quantity || 0) <= 0
+                            ? 'Out of Stock'
+                            : Number(medicine.stock_quantity || 0) <= LOW_STOCK_LIMIT
+                              ? 'Low Stock'
+                              : 'In Stock'}
+                        </span>
+
+                        {/* EXPIRY DATE STATUS */}
+                        {!expiry ? (
+                          <p className="expiry-status expiry-unknown">
+                            Expiry date not available
+                          </p>
+                        ) : expiry.days < 0 ? (
+                          <p className="expiry-status expiry-expired">
+                            Expired: {expiry.date}
+                          </p>
+                        ) : expiry.days <= EXPIRY_WARNING_DAYS ? (
+                          <p className="expiry-status expiry-soon">
+                            Expires in {expiry.days} days ({expiry.date})
+                          </p>
+                        ) : (
+                          <p className="expiry-status expiry-normal">
+                            Expiry date: {expiry.date}
+                          </p>
+                        )}
+
+                        <div className="medicine-card-actions">
+                          <button
+                            type="button"
+                            onClick={() => editMedicine(medicine)}
+                          >
+                            ✎ {t.edit}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="delete-button"
+                            onClick={() => deleteMedicine(medicine.product_id)}
+                          >
+                            × {t.delete}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1388,10 +2016,19 @@ console.log('SELECTED STATUS:', newStatus);
           <section className="admin-page-content">
             <div className="page-intro">
               <div>
-                <h2>Low-Stock Alerts &amp; Inventory Notifications</h2>
-                <p>Medicines with 10 or fewer units are shown as low stock. Zero units means out of stock.</p>
+                <h2>Inventory &amp; Expiry Alerts</h2>
+                <p>
+                  Monitor low-stock medicines, out-of-stock medicines,
+                  expired medicines, and medicines expiring soon.
+                </p>
               </div>
-              <button type="button" className="text-action" onClick={refreshDashboard} disabled={loading}>
+
+              <button
+                type="button"
+                className="text-action"
+                onClick={refreshDashboard}
+                disabled={loading}
+              >
                 ↻ {loading ? 'Refreshing...' : t.refresh}
               </button>
             </div>
@@ -1403,41 +2040,89 @@ console.log('SELECTED STATUS:', newStatus);
                 <h2>{lowStockMedicines.length}</h2>
                 <span>1–{LOW_STOCK_LIMIT} units remaining</span>
               </div>
+
               <div className="stat-card">
                 <div className="stat-card-icon">🚫</div>
                 <p>Out of Stock</p>
                 <h2>{outOfStockMedicines.length}</h2>
                 <span>Requires restocking</span>
               </div>
+
               <div className="stat-card green">
                 <div className="stat-card-icon">✓</div>
                 <p>Normal Stock</p>
                 <h2>{normalStockCount}</h2>
                 <span>More than {LOW_STOCK_LIMIT} units</span>
               </div>
+
+              <div
+                className="stat-card"
+                style={{ borderLeft: '4px solid #dc2626' }}
+              >
+                <div className="stat-card-icon">🚫</div>
+                <p>Expired Medicines</p>
+                <h2>{expiredMedicines.length}</h2>
+                <span>Must be removed from sale</span>
+              </div>
+
+              <div
+                className="stat-card"
+                style={{ borderLeft: '4px solid #d97706' }}
+              >
+                <div className="stat-card-icon">⏳</div>
+                <p>Expiring Within 30 Days</p>
+                <h2>{expiringSoonMedicines.length}</h2>
+                <span>Check these medicines soon</span>
+              </div>
             </div>
 
+            {/* OUT OF STOCK */}
             <div className="content-card" style={{ marginTop: 22 }}>
               <div className="section-heading">
                 <div>
                   <h3>Out-of-Stock Medicines</h3>
                   <p>These medicines currently have no available units.</p>
                 </div>
-                <span className="page-count">{outOfStockMedicines.length} items</span>
+                <span className="page-count">
+                  {outOfStockMedicines.length} items
+                </span>
               </div>
+
               {outOfStockMedicines.length === 0 ? (
-                <div className="empty-state"><span>✓</span><p>No out-of-stock medicines.</p></div>
+                <div className="empty-state">
+                  <span>✓</span>
+                  <p>No out-of-stock medicines.</p>
+                </div>
               ) : (
                 <div className="table-wrapper">
                   <table className="admin-table">
-                    <thead><tr><th>Medicine</th><th>Category</th><th>Stock</th><th>Action</th></tr></thead>
+                    <thead>
+                      <tr>
+                        <th>Medicine</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
                     <tbody>
                       {outOfStockMedicines.map(medicine => (
                         <tr key={medicine.product_id}>
                           <td>{medicine.name}</td>
                           <td>{medicine.category}</td>
-                          <td><strong style={{ color: '#b91c1c' }}>0 units</strong></td>
-                          <td><button type="button" className="text-action" onClick={() => editMedicine(medicine)}>Restock / Edit</button></td>
+                          <td>
+                            <strong style={{ color: '#b91c1c' }}>
+                              0 units
+                            </strong>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="text-action"
+                              onClick={() => editMedicine(medicine)}
+                            >
+                              Restock / Edit
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -1446,29 +2131,234 @@ console.log('SELECTED STATUS:', newStatus);
               )}
             </div>
 
+            {/* LOW STOCK */}
             <div className="content-card" style={{ marginTop: 22 }}>
               <div className="section-heading">
                 <div>
                   <h3>Low-Stock Medicines</h3>
-                  <p>These medicines have 1 to {LOW_STOCK_LIMIT} units remaining.</p>
+                  <p>
+                    These medicines have 1 to {LOW_STOCK_LIMIT} units remaining.
+                  </p>
                 </div>
-                <span className="page-count">{lowStockMedicines.length} items</span>
+                <span className="page-count">
+                  {lowStockMedicines.length} items
+                </span>
               </div>
+
               {lowStockMedicines.length === 0 ? (
-                <div className="empty-state"><span>✓</span><p>No low-stock medicines.</p></div>
+                <div className="empty-state">
+                  <span>✓</span>
+                  <p>No low-stock medicines.</p>
+                </div>
               ) : (
                 <div className="table-wrapper">
                   <table className="admin-table">
-                    <thead><tr><th>Medicine</th><th>Category</th><th>Remaining Units</th><th>Action</th></tr></thead>
+                    <thead>
+                      <tr>
+                        <th>Medicine</th>
+                        <th>Category</th>
+                        <th>Remaining Units</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
                     <tbody>
                       {lowStockMedicines.map(medicine => (
                         <tr key={medicine.product_id}>
                           <td>{medicine.name}</td>
                           <td>{medicine.category}</td>
-                          <td><strong style={{ color: '#92400e' }}>{Number(medicine.stock_quantity)} units</strong></td>
-                          <td><button type="button" className="text-action" onClick={() => editMedicine(medicine)}>Restock / Edit</button></td>
+                          <td>
+                            <strong style={{ color: '#92400e' }}>
+                              {Number(medicine.stock_quantity)} units
+                            </strong>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="text-action"
+                              onClick={() => editMedicine(medicine)}
+                            >
+                              Restock / Edit
+                            </button>
+                          </td>
                         </tr>
                       ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* EXPIRED MEDICINES TABLE */}
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <h3>Expired Medicines</h3>
+                  <p>These medicines have passed their expiry dates.</p>
+                </div>
+                <span className="page-count">
+                  {expiredMedicines.length} items
+                </span>
+              </div>
+
+              {expiredMedicines.length === 0 ? (
+                <div className="empty-state">
+                  <span>✓</span>
+                  <p>No expired medicines found.</p>
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Medicine</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {expiredMedicines.map(medicine => {
+                        const expiry = getExpiryInfo(medicine.expiry_date);
+
+                        return (
+                          <tr key={medicine.product_id}>
+                            <td>{medicine.name}</td>
+                            <td>{medicine.category}</td>
+                            <td>{medicine.stock_quantity}</td>
+                            <td style={{ color: '#b91c1c', fontWeight: 700 }}>
+                              {expiry?.date}
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="text-action"
+                                onClick={() => editMedicine(medicine)}
+                              >
+                                Edit Medicine
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* EXPIRING SOON TABLE */}
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <h3>Medicines Expiring Soon</h3>
+                  <p>
+                    Medicines expiring within the next {EXPIRY_WARNING_DAYS} days.
+                  </p>
+                </div>
+                <span className="page-count">
+                  {expiringSoonMedicines.length} items
+                </span>
+              </div>
+
+              {expiringSoonMedicines.length === 0 ? (
+                <div className="empty-state">
+                  <span>✓</span>
+                  <p>No medicines are expiring within 30 days.</p>
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Medicine</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                        <th>Days Remaining</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {expiringSoonMedicines.map(medicine => {
+                        const expiry = getExpiryInfo(medicine.expiry_date);
+
+                        return (
+                          <tr key={medicine.product_id}>
+                            <td>{medicine.name}</td>
+                            <td>{medicine.category}</td>
+                            <td>{medicine.stock_quantity}</td>
+                            <td>{expiry?.date}</td>
+                            <td style={{ color: '#d97706', fontWeight: 700 }}>
+                              {expiry?.days} days
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="text-action"
+                                onClick={() => editMedicine(medicine)}
+                              >
+                                Edit Medicine
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* MEDICINES WITHOUT EXPIRY DATE */}
+            <div className="content-card" style={{ marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <h3>Medicines Without Expiry Dates</h3>
+                  <p>
+                    Add expiry dates to these medicines to enable expiry monitoring.
+                  </p>
+                </div>
+                <span className="page-count">
+                  {medicines.filter(m => !getExpiryInfo(m.expiry_date)).length} items
+                </span>
+              </div>
+
+              {medicines.filter(m => !getExpiryInfo(m.expiry_date)).length === 0 ? (
+                <div className="empty-state">
+                  <span>✓</span>
+                  <p>All medicines have an expiry date recorded.</p>
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Medicine</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {medicines
+                        .filter(m => !getExpiryInfo(m.expiry_date))
+                        .map(medicine => (
+                          <tr key={medicine.product_id}>
+                            <td>{medicine.name}</td>
+                            <td>{medicine.category}</td>
+                            <td>{medicine.stock_quantity}</td>
+                            <td>
+                              <button
+                                type="button"
+                                className="text-action"
+                                onClick={() => editMedicine(medicine)}
+                              >
+                                Add Expiry Date
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 </div>
@@ -1483,29 +2373,89 @@ console.log('SELECTED STATUS:', newStatus);
             <div className="page-intro">
               <div>
                 <h2>Sales Reports &amp; Analytics</h2>
-                <p>Review pharmacy orders, sales revenue, order statuses, and popular medicines.</p>
+                <p>
+                  Review pharmacy orders, sales revenue, order statuses,
+                  and popular medicines.
+                </p>
               </div>
-              <button type="button" className="text-action" onClick={refreshDashboard}>↻ {t.refresh}</button>
+              <button
+                type="button"
+                className="text-action"
+                onClick={refreshDashboard}
+              >
+                ↻ {t.refresh}
+              </button>
             </div>
 
             <div className="stats-grid">
-              <div className="stat-card"><span className="stat-icon">🧾</span><div><p>Total Orders</p><h3>{orders.length}</h3></div></div>
-              <div className="stat-card"><span className="stat-icon">💰</span><div><p>Total Sales Revenue</p><h3>{totalSales.toLocaleString(undefined, { maximumFractionDigits: 2 })} ETB</h3></div></div>
-              <div className="stat-card"><span className="stat-icon">💊</span><div><p>Medicines in Inventory</p><h3>{medicines.length}</h3></div></div>
-              <div className="stat-card"><span className="stat-icon">📦</span><div><p>Delivered Orders</p><h3>{deliveredOrders}</h3></div></div>
+              <div className="stat-card">
+                <span className="stat-icon">🧾</span>
+                <div>
+                  <p>Total Orders</p>
+                  <h3>{orders.length}</h3>
+                </div>
+              </div>
+
+              <div className="stat-card">
+                <span className="stat-icon">💰</span>
+                <div>
+                  <p>Total Sales Revenue</p>
+                  <h3>
+                    {totalSales.toLocaleString(undefined, {
+                      maximumFractionDigits: 2
+                    })} ETB
+                  </h3>
+                </div>
+              </div>
+
+              <div className="stat-card">
+                <span className="stat-icon">💊</span>
+                <div>
+                  <p>Medicines in Inventory</p>
+                  <h3>{medicines.length}</h3>
+                </div>
+              </div>
+
+              <div className="stat-card">
+                <span className="stat-icon">📦</span>
+                <div>
+                  <p>Delivered Orders</p>
+                  <h3>{deliveredOrders}</h3>
+                </div>
+              </div>
             </div>
 
             <div className="content-card" style={{ marginTop: 22 }}>
-              <div className="section-heading"><div><h3>Order Status Summary</h3><p>Number of orders in each current status</p></div></div>
+              <div className="section-heading">
+                <div>
+                  <h3>Order Status Summary</h3>
+                  <p>Number of orders in each current status</p>
+                </div>
+              </div>
+
               <div className="table-wrapper">
                 <table className="admin-table">
-                  <thead><tr><th>Order Status</th><th>Number of Orders</th><th>Share</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>Order Status</th>
+                      <th>Number of Orders</th>
+                      <th>Share</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     {statusSummary.map(item => (
                       <tr key={item.label}>
-                        <td><span className={`status-badge ${item.label.toLowerCase()}`}>{item.label}</span></td>
+                        <td>
+                          <span className={`status-badge ${item.label.toLowerCase()}`}>
+                            {item.label}
+                          </span>
+                        </td>
                         <td>{item.count}</td>
-                        <td>{orders.length ? `${((item.count / orders.length) * 100).toFixed(1)}%` : '0%'}</td>
+                        <td>
+                          {orders.length
+                            ? `${((item.count / orders.length) * 100).toFixed(1)}%`
+                            : '0%'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -1514,16 +2464,43 @@ console.log('SELECTED STATUS:', newStatus);
             </div>
 
             <div className="content-card" style={{ marginTop: 22 }}>
-              <div className="section-heading"><div><h3>Best-Selling Medicines</h3><p>Ranked by total quantity ordered (cancelled orders excluded)</p></div></div>
+              <div className="section-heading">
+                <div>
+                  <h3>Best-Selling Medicines</h3>
+                  <p>
+                    Ranked by total quantity ordered (cancelled orders excluded)
+                  </p>
+                </div>
+              </div>
+
               {bestSellingMedicines.length === 0 ? (
-                <div className="empty-state"><span>📊</span><p>No sales item data is available yet.</p></div>
+                <div className="empty-state">
+                  <span>📊</span>
+                  <p>No sales item data is available yet.</p>
+                </div>
               ) : (
                 <div className="table-wrapper">
                   <table className="admin-table">
-                    <thead><tr><th>Rank</th><th>Medicine</th><th>Units Sold</th><th>Sales Value</th></tr></thead>
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Medicine</th>
+                        <th>Units Sold</th>
+                        <th>Sales Value</th>
+                      </tr>
+                    </thead>
                     <tbody>
                       {bestSellingMedicines.map((item, index) => (
-                        <tr key={item.id}><td>#{index + 1}</td><td>{item.name}</td><td>{item.quantity}</td><td>{item.revenue.toLocaleString(undefined, { maximumFractionDigits: 2 })} ETB</td></tr>
+                        <tr key={item.id}>
+                          <td>#{index + 1}</td>
+                          <td>{item.name}</td>
+                          <td>{item.quantity}</td>
+                          <td>
+                            {item.revenue.toLocaleString(undefined, {
+                              maximumFractionDigits: 2
+                            })} ETB
+                          </td>
+                        </tr>
                       ))}
                     </tbody>
                   </table>
@@ -1533,8 +2510,383 @@ console.log('SELECTED STATUS:', newStatus);
 
             <div className="content-card" style={{ marginTop: 22 }}>
               <h3>Revenue Calculation</h3>
-              <p style={{ margin: 0, lineHeight: 1.7 }}>Total sales revenue is calculated from all orders except those marked as Cancelled. All amounts are displayed in Ethiopian Birr (ETB). The best-selling list is calculated from the medicine quantities in the order records.</p>
+              <p style={{ margin: 0, lineHeight: 1.7 }}>
+                Total sales revenue is calculated from all orders except
+                those marked as Cancelled. All amounts are displayed in
+                Ethiopian Birr (ETB). The best-selling list is calculated
+                from the medicine quantities in the order records.
+              </p>
             </div>
+          </section>
+        )}
+
+        {/* PAYMENTS PAGE */}
+        {activePage === 'Payments' && (
+          <section className="admin-page-content">
+
+            <div className="page-intro">
+              <div>
+                <h2>Payment Management</h2>
+                <p>
+                  Review customer payments, view receipts, and verify transactions.
+                </p>
+              </div>
+
+              <span className="page-count">
+                {payments.length} Payments
+              </span>
+            </div>
+
+            {/* RECEIVING ACCOUNT SETTINGS - ADMIN ONLY */}
+            {adminRole === 'admin' && (
+              <div className="content-card receiving-accounts-card" style={{
+                marginBottom: 24,
+                border: '1px solid #dbeafe',
+                background: 'linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%)'
+              }}>
+                <div className="section-heading">
+                  <div>
+                    <h2>🏦 Receiving Account Settings</h2>
+                    <p>Set the account numbers customers must use for each payment method.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() => loadReceivingAccounts()}
+                  >
+                    ↻ Refresh accounts
+                  </button>
+                </div>
+
+                {receivingAccounts.length === 0 ? (
+                  <div className="empty-state">
+                    <span>💳</span>
+                    <p>No receiving accounts were returned by the server.</p>
+                    <small>Confirm the Payment_accounts table and /payments/accounts/manage API route exist.</small>
+                  </div>
+                ) : (
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 245px), 1fr))',
+                    gap: 16
+                  }}>
+                    {receivingAccounts.map(account => (
+                      <article key={account.account_id} style={{
+                        background: '#fff',
+                        border: '1px solid #dbe4f0',
+                        borderRadius: 16,
+                        padding: 18,
+                        boxShadow: '0 8px 22px rgba(30, 64, 120, 0.07)'
+                      }}>
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          marginBottom: 14
+                        }}>
+                          <h3 style={{ margin: 0, color: '#173b68' }}>
+                            {{
+                              Telebirr: '📱',
+                              CBE: '🏦',
+                              BOA: '🏛️',
+                              eBirr: '💳'
+                            }[account.payment_method] || '💰'} {account.payment_method}
+                          </h3>
+                          <span style={{
+                            fontSize: 12,
+                            fontWeight: 700,
+                            borderRadius: 20,
+                            padding: '5px 9px',
+                            color: Number(account.is_active) ? '#087443' : '#9b3c30',
+                            background: Number(account.is_active) ? '#dcfce7' : '#fee2e2'
+                          }}>
+                            {Number(account.is_active) ? 'ACTIVE' : 'INACTIVE'}
+                          </span>
+                        </div>
+
+                        <div className="form-field">
+                          <label>Bank / Payment Name</label>
+                          <input
+                            type="text"
+                            value={account.account_name || ''}
+                            maxLength={150}
+                            onChange={e => handleReceivingAccountChange(
+                              account.account_id, 'account_name', e.target.value
+                            )}
+                            placeholder="e.g. Commercial Bank of Ethiopia"
+                          />
+                        </div>
+
+                        <div className="form-field">
+                          <label>Receiving Account Number *</label>
+                          <input
+                            type="text"
+                            inputMode="text"
+                            value={account.account_number || ''}
+                            maxLength={100}
+                            onChange={e => handleReceivingAccountChange(
+                              account.account_id, 'account_number', e.target.value
+                            )}
+                            placeholder="Enter account number"
+                          />
+                        </div>
+
+                        <div className="form-field">
+                          <label>Account Holder</label>
+                          <input
+                            type="text"
+                            value={account.account_holder || ''}
+                            maxLength={150}
+                            onChange={e => handleReceivingAccountChange(
+                              account.account_id, 'account_holder', e.target.value
+                            )}
+                            placeholder="Name registered to this account"
+                          />
+                        </div>
+
+                        <label style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 9,
+                          margin: '12px 0 16px',
+                          fontWeight: 600,
+                          color: '#334155'
+                        }}>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(Number(account.is_active))}
+                            onChange={e => handleReceivingAccountChange(
+                              account.account_id, 'is_active', e.target.checked ? 1 : 0
+                            )}
+                          />
+                          Visible to customers
+                        </label>
+
+                        <button
+                          type="button"
+                          className="primary-button"
+                          style={{
+                            width: '100%',
+                            background: 'linear-gradient(135deg, #1769aa, #0f8b8d)'
+                          }}
+                          disabled={accountBusyId === account.account_id ||
+                            !String(account.account_number || '').trim()}
+                          onClick={() => saveReceivingAccount(account)}
+                        >
+                          {accountBusyId === account.account_id
+                            ? 'Saving...'
+                            : '💾 Save ' + account.payment_method}
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                )}
+                <p style={{
+                  margin: '16px 0 0',
+                  color: '#64748b',
+                  fontSize: 12
+                }}>
+                  Only active accounts are shown to customers. Keep account numbers accurate before accepting transfers.
+                </p>
+              </div>
+            )}
+
+            <div className="stats-grid">
+
+              <div className="stat-card orange">
+                <div className="stat-card-icon">◷</div>
+                <p>Submitted Payments</p>
+                <h2>
+                  {payments.filter(
+                    p => p.payment_status === 'Submitted'
+                  ).length}
+                </h2>
+                <span>Waiting for verification</span>
+              </div>
+
+              <div className="stat-card green">
+                <div className="stat-card-icon">✓</div>
+                <p>Verified Payments</p>
+                <h2>
+                  {payments.filter(
+                    p => p.payment_status === 'Verified'
+                  ).length}
+                </h2>
+                <span>Successfully verified</span>
+              </div>
+
+              <div className="stat-card">
+                <div className="stat-card-icon">✕</div>
+                <p>Rejected Payments</p>
+                <h2>
+                  {payments.filter(
+                    p => p.payment_status === 'Rejected'
+                  ).length}
+                </h2>
+                <span>Rejected transactions</span>
+              </div>
+
+            </div>
+
+            <div className="content-card" style={{ marginTop: 22 }}>
+
+              <div className="section-heading">
+                <div>
+                  <h2>Customer Payments</h2>
+                  <p>
+                    Review submitted payment information and receipts.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={() => loadPayments()}
+                >
+                  ↻ Refresh Payments
+                </button>
+              </div>
+
+              {payments.length === 0 ? (
+                <div className="empty-state">
+                  <span>💳</span>
+                  <p>No payments found.</p>
+                </div>
+              ) : (
+                <div className="table-wrapper">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Payment ID</th>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Method</th>
+                        <th>Amount</th>
+                        <th>Reference</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                        <th>Review</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {payments.map(payment => (
+                        <tr key={payment.payment_id}>
+
+                          <td>#{payment.payment_id}</td>
+
+                          <td>#{payment.order_id}</td>
+
+                          <td>{payment.customer_name || 'Customer'}</td>
+
+                          <td>{payment.phone || '—'}</td>
+
+                          <td>{payment.payment_method}</td>
+
+                          <td>
+                            {Number(payment.amount_etb || 0).toLocaleString()} ETB
+                          </td>
+
+                          <td>
+                            {payment.transaction_reference || 'Not provided'}
+                          </td>
+
+                          <td>
+                            <span
+                              className={`status-badge ${String(payment.payment_status || '').toLowerCase()}`}
+                            >
+                              {payment.payment_status}
+                            </span>
+                          </td>
+
+                          <td>
+                            {payment.receipt_url ? (
+                              <button
+                                type="button"
+                                className="text-action"
+                                onClick={() => viewPaymentReceipt(payment.payment_id)}
+                              >
+                                View Receipt
+                              </button>
+                            ) : (
+                              <span>No receipt</span>
+                            )}
+                          </td>
+
+                          <td>
+                            {payment.payment_status === 'Submitted' ? (
+                              <div style={{ minWidth: 190 }}>
+
+                                <textarea
+                                  value={paymentNotes[payment.payment_id] || ''}
+                                  onChange={e =>
+                                    setPaymentNotes(previous => ({
+                                      ...previous,
+                                      [payment.payment_id]: e.target.value
+                                    }))
+                                  }
+                                  placeholder="Admin note (required for rejection)"
+                                  rows={2}
+                                  style={{
+                                    width: '100%',
+                                    boxSizing: 'border-box',
+                                    padding: 8,
+                                    border: '1px solid #ccd5df',
+                                    borderRadius: 8,
+                                    marginBottom: 8
+                                  }}
+                                />
+
+                                <div style={{
+                                  display: 'flex',
+                                  gap: 6,
+                                  flexWrap: 'wrap'
+                                }}>
+
+                                  <button
+                                    type="button"
+                                    className="primary-button"
+                                    disabled={paymentBusyId === payment.payment_id}
+                                    onClick={() =>
+                                      reviewPayment(payment.payment_id, 'Verified')
+                                    }
+                                  >
+                                    {paymentBusyId === payment.payment_id
+                                      ? 'Please wait...'
+                                      : '✓ Verify'}
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    className="text-action"
+                                    disabled={paymentBusyId === payment.payment_id}
+                                    onClick={() =>
+                                      reviewPayment(payment.payment_id, 'Rejected')
+                                    }
+                                  >
+                                    ✕ Reject
+                                  </button>
+
+                                </div>
+                              </div>
+                            ) : (
+                              <span>
+                                {payment.admin_note || 'Already reviewed'}
+                              </span>
+                            )}
+                          </td>
+
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+            </div>
+
           </section>
         )}
 
@@ -1547,7 +2899,9 @@ console.log('SELECTED STATUS:', newStatus);
                 <h2>{t.customerOrders}</h2>
                 <p>View and manage all customer orders.</p>
               </div>
-              <span className="page-count">{orders.length} {t.orders}</span>
+              <span className="page-count">
+                {orders.length} {t.orders}
+              </span>
             </div>
 
             {orders.length === 0 ? (
@@ -1572,9 +2926,15 @@ console.log('SELECTED STATUS:', newStatus);
                     </div>
 
                     <div className="order-information">
-                      <p><strong>{t.customer}:</strong> {order.customer_name}</p>
-                      <p><strong>{t.phone}:</strong> {order.phone}</p>
-                      <p><strong>{t.address}:</strong> {order.delivery_address}</p>
+                      <p>
+                        <strong>{t.customer}:</strong> {order.customer_name}
+                      </p>
+                      <p>
+                        <strong>{t.phone}:</strong> {order.phone}
+                      </p>
+                      <p>
+                        <strong>{t.address}:</strong> {order.delivery_address}
+                      </p>
                       <p>
                         <strong>{t.total}:</strong>{' '}
                         {Number(order.total_amount || 0).toLocaleString()} ETB
@@ -1583,6 +2943,7 @@ console.log('SELECTED STATUS:', newStatus);
 
                     <div className="ordered-items">
                       <h4>{t.orderedMedicines}</h4>
+
                       {order.items?.length ? (
                         order.items.map((item, index) => (
                           <p key={item.order_item_id || index}>
@@ -1597,35 +2958,94 @@ console.log('SELECTED STATUS:', newStatus);
                     </div>
 
                     {order.prescription_file && (
-                      <div className="content-card" style={{ marginTop: 14, padding: 16, border: '1px solid #e4eaf0' }}>
-                        <h4 style={{ marginTop: 0 }}>🩺 Prescription Review</h4>
-                        <p><strong>Prescription status:</strong>{' '}
+                      <div
+                        className="content-card"
+                        style={{
+                          marginTop: 14,
+                          padding: 16,
+                          border: '1px solid #e4eaf0'
+                        }}
+                      >
+                        <h4 style={{ marginTop: 0 }}>
+                          🩺 Prescription Review
+                        </h4>
+
+                        <p>
+                          <strong>Prescription status:</strong>{' '}
                           <span className={`status-badge ${String(order.prescription_status || 'Pending').toLowerCase()}`}>
                             {order.prescription_status || 'Pending'}
                           </span>
                         </p>
-                        <button type="button" className="text-action" onClick={() => viewPrescription(order.order_id)}>
+
+                        <button
+                          type="button"
+                          className="text-action"
+                          onClick={() => viewPrescription(order.order_id)}
+                        >
                           View Uploaded Prescription
                         </button>
+
                         {order.prescription_notes && (
-                          <p style={{ marginBottom: 8 }}><strong>Review notes:</strong> {order.prescription_notes}</p>
+                          <p style={{ marginBottom: 8 }}>
+                            <strong>Review notes:</strong>{' '}
+                            {order.prescription_notes}
+                          </p>
                         )}
-                      {order.prescription_status !== 'Approved' && (  
+
+                        {order.prescription_status !== 'Approved' && (
                           <>
-                            <label htmlFor={`prescription-notes-${order.order_id}`} style={{ display: 'block', marginTop: 12 }}>Review notes</label>
+                            <label
+                              htmlFor={`prescription-notes-${order.order_id}`}
+                              style={{ display: 'block', marginTop: 12 }}
+                            >
+                              Review notes
+                            </label>
+
                             <textarea
                               id={`prescription-notes-${order.order_id}`}
                               value={prescriptionNotes[order.order_id] || ''}
-                              onChange={e => setPrescriptionNotes(previous => ({ ...previous, [order.order_id]: e.target.value }))}
+                              onChange={e =>
+                                setPrescriptionNotes(previous => ({
+                                  ...previous,
+                                  [order.order_id]: e.target.value
+                                }))
+                              }
                               placeholder="Add a note (required when rejecting)"
                               rows={3}
-                              style={{ width: '100%', boxSizing: 'border-box', margin: '8px 0', padding: 10, borderRadius: 8, border: '1px solid #ccd5df' }}
+                              style={{
+                                width: '100%',
+                                boxSizing: 'border-box',
+                                margin: '8px 0',
+                                padding: 10,
+                                borderRadius: 8,
+                                border: '1px solid #ccd5df'
+                              }}
                             />
-                            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                              <button type="button" className="primary-button" disabled={prescriptionBusyId === order.order_id} onClick={() => reviewPrescription(order.order_id, 'Approved')}>
+
+                            <div style={{
+                              display: 'flex',
+                              gap: 8,
+                              flexWrap: 'wrap'
+                            }}>
+                              <button
+                                type="button"
+                                className="primary-button"
+                                disabled={prescriptionBusyId === order.order_id}
+                                onClick={() =>
+                                  reviewPrescription(order.order_id, 'Approved')
+                                }
+                              >
                                 ✓ Approve Prescription
                               </button>
-                              <button type="button" className="text-action" disabled={prescriptionBusyId === order.order_id} onClick={() => reviewPrescription(order.order_id, 'Rejected')}>
+
+                              <button
+                                type="button"
+                                className="text-action"
+                                disabled={prescriptionBusyId === order.order_id}
+                                onClick={() =>
+                                  reviewPrescription(order.order_id, 'Rejected')
+                                }
+                              >
                                 ✕ Reject Prescription
                               </button>
                             </div>
@@ -1638,7 +3058,9 @@ console.log('SELECTED STATUS:', newStatus);
                       <label>{t.status}</label>
                       <select
                         value={order.order_status || 'Pending'}
-                        onChange={e => updateStatus(order.order_id, e.target.value)}
+                        onChange={e =>
+                          updateStatus(order.order_id, e.target.value)
+                        }
                       >
                         {statuses.map(status => (
                           <option key={status} value={status}>
@@ -1646,11 +3068,17 @@ console.log('SELECTED STATUS:', newStatus);
                           </option>
                         ))}
                       </select>
-                      {order.prescription_file && order.prescription_status !== 'Approved' && (
-                        <small style={{ display: 'block', marginTop: 6, color: '#a15c00' }}>
-                          Order processing is blocked until the prescription is approved.
-                        </small>
-                      )}
+
+                      {order.prescription_file &&
+                        order.prescription_status !== 'Approved' && (
+                          <small style={{
+                            display: 'block',
+                            marginTop: 6,
+                            color: '#a15c00'
+                          }}>
+                            Order processing is blocked until the prescription is approved.
+                          </small>
+                        )}
                     </div>
 
                   </article>
@@ -1769,7 +3197,9 @@ console.log('SELECTED STATUS:', newStatus);
                     type="button"
                     key={item.value}
                     className={
-                      language === item.value ? 'language-option selected' : 'language-option'
+                      language === item.value
+                        ? 'language-option selected'
+                        : 'language-option'
                     }
                     onClick={() => setLanguage(item.value)}
                   >
@@ -1852,17 +3282,137 @@ console.log('SELECTED STATUS:', newStatus);
 
       </main>
 
+      {/* PRESCRIPTION PREVIEW */}
       {prescriptionPreview && (
-        <div role="dialog" aria-modal="true" aria-label="Prescription image" onClick={() => { URL.revokeObjectURL(prescriptionPreview); setPrescriptionPreview(''); }} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(10, 20, 35, 0.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 14, padding: 16, maxWidth: 'min(900px, 95vw)', maxHeight: '90vh', overflow: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 12 }}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Prescription image"
+          onClick={() => {
+            URL.revokeObjectURL(prescriptionPreview);
+            setPrescriptionPreview('');
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'rgba(10, 20, 35, 0.82)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: '#fff',
+              borderRadius: 14,
+              padding: 16,
+              maxWidth: 'min(900px, 95vw)',
+              maxHeight: '90vh',
+              overflow: 'auto'
+            }}
+          >
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 16,
+              marginBottom: 12
+            }}>
               <strong>Uploaded Prescription</strong>
-              <button type="button" onClick={() => { URL.revokeObjectURL(prescriptionPreview); setPrescriptionPreview(''); }}>Close ✕</button>
+              <button
+                type="button"
+                onClick={() => {
+                  URL.revokeObjectURL(prescriptionPreview);
+                  setPrescriptionPreview('');
+                }}
+              >
+                Close ✕
+              </button>
             </div>
-            <img src={prescriptionPreview} alt="Customer uploaded prescription" style={{ display: 'block', maxWidth: '100%', maxHeight: '75vh', objectFit: 'contain' }} />
+
+            <img
+              src={prescriptionPreview}
+              alt="Customer uploaded prescription"
+              style={{
+                display: 'block',
+                maxWidth: '100%',
+                maxHeight: '75vh',
+                objectFit: 'contain'
+              }}
+            />
           </div>
         </div>
       )}
+
+      {/* PAYMENT RECEIPT PREVIEW */}
+      {paymentReceiptPreview && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Payment receipt"
+          onClick={() => {
+            URL.revokeObjectURL(paymentReceiptPreview);
+            setPaymentReceiptPreview('');
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 10000,
+            background: 'rgba(10, 20, 35, 0.85)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: '#fff',
+              borderRadius: 14,
+              padding: 16,
+              maxWidth: 'min(900px, 95vw)',
+              maxHeight: '90vh',
+              overflow: 'auto'
+            }}
+          >
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 16,
+              marginBottom: 12
+            }}>
+              <strong>Customer Payment Receipt</strong>
+
+              <button
+                type="button"
+                onClick={() => {
+                  URL.revokeObjectURL(paymentReceiptPreview);
+                  setPaymentReceiptPreview('');
+                }}
+              >
+                Close ✕
+              </button>
+            </div>
+
+            <img
+              src={paymentReceiptPreview}
+              alt="Customer payment receipt"
+              style={{
+                display: 'block',
+                maxWidth: '100%',
+                maxHeight: '75vh',
+                objectFit: 'contain'
+              }}
+            />
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

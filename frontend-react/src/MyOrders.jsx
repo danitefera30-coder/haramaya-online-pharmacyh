@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import './MyOrders.css';
 
-const API_URL = 'http://10.232.95.15:3000/api';
+const API_URL = 'http://localhost:3000/api';
 
 function MyOrders({ token, onBack }) {
   const [orders, setOrders] = useState([]);
