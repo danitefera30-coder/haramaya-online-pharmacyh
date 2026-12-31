@@ -1,8 +1,23 @@
-
-import { useState } from 'react';
+import ArchiveOrderModal from "./ArchiveOrderModal";
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { io } from 'socket.io-client';
 import './AdminDashboard.css';
 
 const API_URL = 'http://localhost:3000/api';
+function getMedicineImageUrl(imageUrl) {
+  if (!imageUrl) return '';
+
+  const cleanPath = String(imageUrl).trim();
+
+  if (/^https?:\/\//i.test(cleanPath)) {
+    return cleanPath;
+  }
+
+  const BACKEND_URL = 'http://localhost:3000';
+
+  return `${BACKEND_URL}${cleanPath.startsWith('/') ? '' : '/'}${cleanPath}`;
+}
 const LOW_STOCK_LIMIT = 10;
 const EXPIRY_WARNING_DAYS = 30;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -379,7 +394,8 @@ const initialMedicineForm = {
   stock_quantity: '',
   image_url: '',
   requires_prescription: false,
-  expiry_date: ''
+  expiry_date: '',
+  dosage_instructions: ''
 };
 
 function AdminDashboard({ onBack }) {
@@ -391,6 +407,12 @@ function AdminDashboard({ onBack }) {
 
   const [orders, setOrders] = useState([]);
   const [medicines, setMedicines] = useState([]);
+  const [liveOrderAlert, setLiveOrderAlert] = useState(null);
+  const [liveOrderCount, setLiveOrderCount] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showArchivedOrders, setShowArchivedOrders] = useState(false);
+  const [showArchiveModal, setShowArchiveModal] = useState(false);
+  const [selectedArchiveOrder, setSelectedArchiveOrder] = useState(null);
 
   const [payments, setPayments] = useState([]);
   const [paymentNotes, setPaymentNotes] = useState({});
@@ -406,6 +428,9 @@ function AdminDashboard({ onBack }) {
   const [editingId, setEditingId] = useState(null);
   const [language, setLanguage] = useState('English');
   const [activePage, setActivePage] = useState('Dashboard');
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('haramaya-admin-theme') === 'dark');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderStatusFilter, setOrderStatusFilter] = useState('All');
 
   const [profilePicture, setProfilePicture] = useState('');
   const [medicineSearch, setMedicineSearch] = useState('');
@@ -507,6 +532,43 @@ function AdminDashboard({ onBack }) {
     medicine => Number(medicine.stock_quantity || 0) > LOW_STOCK_LIMIT
   ).length;
 
+  // Persist the administrator's appearance preference.
+  useEffect(() => {
+    localStorage.setItem('haramaya-admin-theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
+
+  // Export current records without changing or depending on backend endpoints.
+  function exportCsv(filename, rows) {
+    if (!Array.isArray(rows) || rows.length === 0) {
+      showMessage('There is no data to export.', 'info');
+      return;
+    }
+    const headers = Object.keys(rows[0]);
+    const escapeCsv = value => {
+      const text = value == null ? '' : String(value);
+      return `\"${text.replace(/\"/g, '\"\"')}\"`;
+    };
+    const csv = [headers.map(escapeCsv).join(','), ...rows.map(row => headers.map(key => escapeCsv(row[key])).join(','))].join('\r\n');
+    const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showMessage('CSV report exported successfully.');
+  }
+
+  const filteredOrders = orders.filter(order => {
+    const query = orderSearch.trim().toLowerCase();
+    const matchesSearch = !query || [order.order_id, order.customer_name, order.phone, order.delivery_address]
+      .some(value => String(value || '').toLowerCase().includes(query));
+    const matchesStatus = orderStatusFilter === 'All' || String(order.order_status || 'Pending') === orderStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
   // MEDICINE EXPIRY DATE CALCULATIONS
   function getExpiryInfo(expiryDate) {
     if (!expiryDate) return null;
@@ -576,9 +638,34 @@ function AdminDashboard({ onBack }) {
     );
   });
 
+  // CENTRAL NOTIFICATION SYSTEM
+  // Every action uses this function so success and error messages look consistent.
   function showMessage(text, type = 'success') {
     setMessage(text);
     setMessageType(type);
+  }
+
+  // Automatically dismiss notifications after a short time.
+  useEffect(() => {
+    if (!message) return undefined;
+
+    const notificationTimer = setTimeout(() => {
+      setMessage('');
+    }, 4500);
+
+    return () => clearTimeout(notificationTimer);
+  }, [message]);
+
+  // OPEN AND CLOSE THE CUSTOM ARCHIVE ORDER MODAL
+  function openArchiveModal(order) {
+    setSelectedArchiveOrder(order);
+    setShowArchiveModal(true);
+    showMessage(`Confirm archiving order #${order.order_id}.`, 'info');
+  }
+
+  function closeArchiveModal() {
+    setShowArchiveModal(false);
+    setSelectedArchiveOrder(null);
   }
 
   // LOGIN
@@ -672,9 +759,9 @@ function AdminDashboard({ onBack }) {
   }
 
   // LOAD ORDERS
-  async function loadOrders(authToken = token) {
+  async function loadOrders(authToken = token, archived = showArchivedOrders) {
     try {
-      const response = await fetch(`${API_URL}/orders`, {
+      const response = await fetch(`${API_URL}/orders${archived ? '?archived=true' : ''}`, {
         headers: {
           Authorization: `Bearer ${authToken}`
         }
@@ -722,7 +809,7 @@ function AdminDashboard({ onBack }) {
   // LOAD RECEIVING ACCOUNTS (ADMIN ONLY)
   async function loadReceivingAccounts(authToken = token) {
     try {
-      const response = await fetch(`${API_URL}/payments/accounts/manage`, {
+      const response = await fetch(`${API_URL}/payments/accounts/admin`, {
         headers: { Authorization: `Bearer ${authToken}` }
       });
       const data = await response.json();
@@ -842,7 +929,7 @@ function AdminDashboard({ onBack }) {
             Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
-            order_status: newStatus
+            status: newStatus
           })
         }
       );
@@ -915,8 +1002,8 @@ function AdminDashboard({ onBack }) {
             Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
-            prescription_status: decision,
-            prescription_notes: notes.trim()
+            status: decision,
+            notes: notes.trim()
           })
         }
       );
@@ -1180,7 +1267,11 @@ function AdminDashboard({ onBack }) {
     }
 
     setMedicineImage(null);
-    setMedicineImagePreview(medicine.image_url || '');
+   setMedicineImagePreview(
+  medicine.image_url
+    ? getMedicineImageUrl(medicine.image_url)
+    : ''
+);
 
     setEditingId(medicine.product_id);
 
@@ -1189,6 +1280,7 @@ function AdminDashboard({ onBack }) {
       generic_name: medicine.generic_name || '',
       category: medicine.category || '',
       description: medicine.description || '',
+      dosage_instructions: medicine.dosage_instructions || '',
       price_etb: medicine.price_etb ?? '',
       stock_quantity: medicine.stock_quantity ?? '',
       image_url: medicine.image_url || '',
@@ -1201,6 +1293,7 @@ function AdminDashboard({ onBack }) {
     });
 
     setActivePage('Medicines');
+    showMessage(`Editing ${medicine.name || 'medicine'}. Update the details and save.`, 'info');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1220,6 +1313,8 @@ function AdminDashboard({ onBack }) {
     if (fileInput) {
       fileInput.value = '';
     }
+
+    showMessage('Medicine editing cancelled. No changes were saved.', 'info');
   }
 
   // DELETE MEDICINE
@@ -1272,7 +1367,7 @@ function AdminDashboard({ onBack }) {
 
     reader.onload = () => {
       setProfilePicture(reader.result);
-      showMessage('Profile picture selected successfully!');
+      showMessage('Profile picture preview updated successfully.');
     };
 
     reader.onerror = () => {
@@ -1280,6 +1375,83 @@ function AdminDashboard({ onBack }) {
     };
 
     reader.readAsDataURL(file);
+  }
+
+  // REAL-TIME ADMIN ORDER NOTIFICATIONS
+  useEffect(() => {
+    if (!token) return undefined;
+
+    const socket = io('http://localhost:3000', {
+      transports: ['websocket', 'polling']
+    });
+
+    socket.on('new-order', order => {
+      setLiveOrderAlert(order);
+      setLiveOrderCount(count => count + 1);
+      loadOrders(token, showArchivedOrders);
+
+      if (soundEnabled) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            const audioContext = new AudioContextClass();
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.frequency.value = 880;
+            gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.35);
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.35);
+            oscillator.onended = () => audioContext.close();
+          }
+        } catch (audioError) {
+          console.warn('Could not play order notification sound:', audioError);
+        }
+      }
+    });
+
+    socket.on('connect_error', error => {
+      console.warn('Admin live notification connection failed:', error.message);
+    });
+
+    return () => socket.disconnect();
+  }, [token, soundEnabled, showArchivedOrders]);
+
+  // ARCHIVE ORDER WITHOUT PERMANENTLY DELETING ITS HISTORY
+  async function archiveOrder(orderId) {
+    try {
+      const response = await fetch(`${API_URL}/orders/${orderId}/archive`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Could not archive order.');
+      showMessage(data.message || 'Order archived successfully.');
+      await loadOrders(token, showArchivedOrders);
+      return true;
+    } catch (error) {
+      showMessage(error.message || 'Could not archive order.', 'error');
+      // Re-throw so the modal stays open when archiving fails.
+      throw error;
+    }
+  }
+
+  // RESTORE AN ARCHIVED ORDER
+  async function restoreOrder(orderId) {
+    try {
+      const response = await fetch(`${API_URL}/orders/${orderId}/restore`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Could not restore order.');
+      showMessage(data.message || 'Order restored successfully.');
+      await loadOrders(token, showArchivedOrders);
+    } catch (error) {
+      showMessage(error.message, 'error');
+    }
   }
 
   // LOGIN PAGE
@@ -1361,10 +1533,28 @@ function AdminDashboard({ onBack }) {
   ];
 
   return (
-    <div className="new-admin-layout" dir={isArabic ? 'rtl' : 'ltr'}>
+    <div className={`new-admin-layout${darkMode ? ' dark-mode' : ''}`} dir={isArabic ? 'rtl' : 'ltr'}>
+      <style>{`
+        @keyframes adminToastEnter {
+          from { opacity: 0; transform: translate3d(0, -12px, 0) scale(0.98); }
+          to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @media (max-width: 600px) {
+          .admin-toast-notification {
+            top: 12px !important;
+            right: 12px !important;
+            width: calc(100vw - 24px) !important;
+          }
+        }
+      `}</style>
 
       {/* SIDEBAR */}
-      <aside className="new-admin-sidebar">
+      <motion.aside
+        className="new-admin-sidebar"
+        initial={{ x: -24, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
+      >
 
         <div className="sidebar-brand">
           <div className="sidebar-logo">✚</div>
@@ -1380,18 +1570,27 @@ function AdminDashboard({ onBack }) {
 
         <nav className="sidebar-menu">
           {menuItems.map(item => (
-            <button
+            <motion.button
               type="button"
               key={item.name}
               className={activePage === item.name ? 'active' : ''}
               onClick={() => navigateTo(item.name)}
+              whileHover={{ x: 4 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 350, damping: 24 }}
             >
               <span className="menu-icon">{item.icon}</span>
               <span>{item.label}</span>
               {activePage === item.name && (
-                <span className="menu-active-dot">●</span>
+                <motion.span
+                  className="menu-active-dot"
+                  layoutId="active-menu-dot"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                >●</motion.span>
               )}
-            </button>
+            </motion.button>
           ))}
         </nav>
 
@@ -1427,10 +1626,16 @@ function AdminDashboard({ onBack }) {
             ← {t.back}
           </button>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* MAIN AREA */}
-      <main className="new-admin-main">
+      <motion.main
+        className="new-admin-main"
+        key={activePage}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32, ease: 'easeOut' }}
+      >
 
         {/* TOP BAR */}
         <header className="new-admin-topbar">
@@ -1452,6 +1657,43 @@ function AdminDashboard({ onBack }) {
 
             <button
               type="button"
+              className="text-action"
+              onClick={() => {
+                const nextValue = !soundEnabled;
+                setSoundEnabled(nextValue);
+                showMessage(
+                  nextValue
+                    ? 'New-order notification sound enabled.'
+                    : 'New-order notification sound disabled.',
+                  'info'
+                );
+              }}
+              title="Toggle new-order notification sound"
+            >
+              {soundEnabled ? '🔔 Sound On' : '🔕 Sound Off'}
+            </button>
+
+            <button
+              type="button"
+              className="text-action"
+              onClick={() => { setLiveOrderCount(0); setLiveOrderAlert(null); }}
+              title="Dismiss new-order alerts"
+            >
+              🔔 {liveOrderCount > 0 ? `${liveOrderCount} new` : 'Notifications'}
+            </button>
+
+            <button
+              type="button"
+              className="theme-toggle-button"
+              onClick={() => setDarkMode(value => !value)}
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {darkMode ? '☀️ Light' : '🌙 Dark'}
+            </button>
+
+            <button
+              type="button"
               className="refresh-button"
               onClick={refreshDashboard}
               disabled={loading}
@@ -1470,14 +1712,84 @@ function AdminDashboard({ onBack }) {
         </header>
 
         {message && (
-          <div className={`admin-alert ${messageType}`}>
-            {message}
+          <div
+            className={`admin-alert ${messageType} admin-toast-notification`}
+            role={messageType === 'error' ? 'alert' : 'status'}
+            aria-live={messageType === 'error' ? 'assertive' : 'polite'}
+            style={{
+              position: 'fixed',
+              top: 22,
+              right: 24,
+              zIndex: 20000,
+              width: 'min(440px, calc(100vw - 32px))',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '15px 17px',
+              borderRadius: 14,
+              color: messageType === 'error' ? '#991b1b' : messageType === 'info' ? '#1e40af' : '#166534',
+              background: messageType === 'error' ? '#fef2f2' : messageType === 'info' ? '#eff6ff' : '#f0fdf4',
+              border: `1px solid ${messageType === 'error' ? '#fecaca' : messageType === 'info' ? '#bfdbfe' : '#bbf7d0'}`,
+              boxShadow: '0 14px 38px rgba(15, 23, 42, 0.18)',
+              animation: 'adminToastEnter 0.28s ease-out'
+            }}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                flex: '0 0 30px',
+                width: 30,
+                height: 30,
+                display: 'grid',
+                placeItems: 'center',
+                borderRadius: '50%',
+                fontSize: 17,
+                fontWeight: 800,
+                color: 'white',
+                background: messageType === 'error' ? '#dc2626' : messageType === 'info' ? '#2563eb' : '#16a34a'
+              }}
+            >
+              {messageType === 'error' ? '!' : messageType === 'info' ? 'i' : '✓'}
+            </span>
+            <span style={{ flex: 1, fontSize: 14, lineHeight: 1.5, fontWeight: 600 }}>
+              {message}
+            </span>
             <button
               type="button"
               onClick={() => setMessage('')}
-              aria-label="Close message"
+              aria-label="Close notification"
+              style={{
+                border: 0,
+                background: 'transparent',
+                color: 'inherit',
+                fontSize: 22,
+                lineHeight: 1,
+                cursor: 'pointer',
+                padding: '2px 4px'
+              }}
             >
               ×
+            </button>
+          </div>
+        )}
+
+        {liveOrderAlert && (
+          <div role="status" aria-live="polite" style={{
+            position: 'sticky', top: 10, zIndex: 1000,
+            margin: '12px 0', padding: 16, borderRadius: 12,
+            background: '#ecfdf5', border: '1px solid #86efac',
+            boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
+              <strong>🛎️ New order received — #{liveOrderAlert.order_id}</strong>
+              <button type="button" onClick={() => setLiveOrderAlert(null)}>Dismiss ×</button>
+            </div>
+            <p style={{ margin: '8px 0 0' }}>
+              Customer: {liveOrderAlert.customer_name || 'Customer'} · Amount: ETB {Number(liveOrderAlert.total_amount || 0).toLocaleString()}
+            </p>
+            <button type="button" className="text-action" onClick={() => { setLiveOrderAlert(null); navigateTo('Orders'); }}>
+              View orders →
             </button>
           </div>
         )}
@@ -1770,10 +2082,10 @@ function AdminDashboard({ onBack }) {
                         </p>
 
                         <img
-                          src={
-                            medicineImagePreview ||
-                            medicineForm.image_url
-                          }
+                         src={
+  medicineImagePreview ||
+  getMedicineImageUrl(medicineForm.image_url)
+}
                           alt="Medicine preview"
                           style={{
                             display: 'block',
@@ -1840,6 +2152,18 @@ placeholder="https://example.com/image.jpg"
                       rows="3"
                     />
                   </div>
+
+                  <div className="form-field full-width">
+                    <label>Dosage Instructions</label>
+                    <textarea
+                      name="dosage_instructions"
+                      value={medicineForm.dosage_instructions || ''}
+                      onChange={handleMedicineChange}
+                      placeholder="Enter pharmacist-approved dosage and usage instructions"
+                      rows="3"
+                    />
+                    <small>Provide clear instructions. Customers should follow their prescription or consult a pharmacist.</small>
+                  </div>
                 </div>
 
                 <label className="prescription-option">
@@ -1901,33 +2225,44 @@ placeholder="https://example.com/image.jpg"
                         key={medicine.product_id}
                       >
                         {/* MEDICINE IMAGE OR FALLBACK ICON */}
-                        {medicine.image_url ? (
-                          <img
-                           src={
-  medicine.image_url?.startsWith('http')
-    ? medicine.image_url
-    : `http://10.232.95.15:3000${medicine.image_url}`
-}
-                            alt={medicine.name}
-                            className="medicine-card-image"
-                            style={{
-                              width: '100%',
-                              height: 170,
-                              objectFit: 'contain',
-                              borderRadius: 10,
-                              background: '#f8fafc',
-                              marginBottom: 12
-                            }}
-                            onError={e => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        ) : (
-                          <div className="medicine-card-icon">💊</div>
-                        )}
+
+                      {/* MEDICINE IMAGE OR FALLBACK ICON */}
+{medicine.image_url ? (
+  <img
+    src={getMedicineImageUrl(medicine.image_url)}
+    alt={medicine.name}
+    className="medicine-card-image"
+    style={{
+      width: '100%',
+      height: 170,
+      objectFit: 'contain',
+      borderRadius: 10,
+      background: '#f8fafc',
+      marginBottom: 12
+    }}
+    onError={e => {
+      console.error(
+        'ADMIN IMAGE FAILED:',
+        medicine.name,
+        getMedicineImageUrl(medicine.image_url)
+      );
+      e.currentTarget.style.display = 'none';
+    }}
+    onLoad={() => {
+      console.log('ADMIN IMAGE LOADED:', medicine.name);
+    }}
+  />
+) : (
+  <div className="medicine-card-icon">💊</div>
+)}
 
                         <h3>{medicine.name}</h3>
                         <p>{medicine.generic_name || 'Generic name not specified'}</p>
+                        {medicine.dosage_instructions && (
+                          <p style={{ marginTop: 6, fontSize: 12, color: '#475569' }}>
+                            <strong>Dosage:</strong> {medicine.dosage_instructions}
+                          </p>
+                        )}
                         <span className="medicine-category">
                           {medicine.category}
                         </span>
@@ -2562,7 +2897,7 @@ placeholder="https://example.com/image.jpg"
                   <div className="empty-state">
                     <span>💳</span>
                     <p>No receiving accounts were returned by the server.</p>
-                    <small>Confirm the Payment_accounts table and /payments/accounts/manage API route exist.</small>
+                    <small>Confirm the Payment_accounts table and /payments/accounts/admin API route exist.</small>
                   </div>
                 ) : (
                   <div style={{
@@ -2899,19 +3234,65 @@ placeholder="https://example.com/image.jpg"
                 <h2>{t.customerOrders}</h2>
                 <p>View and manage all customer orders.</p>
               </div>
-              <span className="page-count">
-                {orders.length} {t.orders}
-              </span>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span className="page-count">{orders.length} {showArchivedOrders ? 'Archived' : t.orders}</span>
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={async () => {
+                    const next = !showArchivedOrders;
+                    setShowArchivedOrders(next);
+                    await loadOrders(token, next);
+                  }}
+                >
+                  {showArchivedOrders ? 'View Active Orders' : 'View Archived Orders'}
+                </button>
+              </div>
             </div>
 
-            {orders.length === 0 ? (
+            <div className="orders-toolbar content-card">
+              <div className="orders-filter-fields">
+                <input
+                  type="search"
+                  className="medicine-search order-search-input"
+                  value={orderSearch}
+                  onChange={e => setOrderSearch(e.target.value)}
+                  placeholder="Search by order ID, customer, phone or address..."
+                  aria-label="Search orders"
+                />
+                <select
+                  className="order-filter-select"
+                  value={orderStatusFilter}
+                  onChange={e => setOrderStatusFilter(e.target.value)}
+                  aria-label="Filter orders by status"
+                >
+                  <option value="All">All statuses</option>
+                  {statuses.map(status => <option key={status} value={status}>{status}</option>)}
+                </select>
+              </div>
+              <div className="orders-toolbar-actions">
+                <span className="filter-result-count">Showing {filteredOrders.length} of {orders.length}</span>
+                <button
+                  type="button"
+                  className="export-button"
+                  onClick={() => exportCsv(showArchivedOrders ? 'haramaya-archived-orders.csv' : 'haramaya-orders.csv', filteredOrders.map(order => ({
+                    order_id: order.order_id, customer: order.customer_name, phone: order.phone, address: order.delivery_address,
+                    total_etb: order.total_amount, status: order.order_status, prescription_status: order.prescription_status || '', archived: Boolean(order.is_archived)
+                  })))}
+                >
+                  ↓ Export CSV
+                </button>
+              </div>
+            </div>
+
+            {filteredOrders.length === 0 ? (
               <div className="content-card empty-state">
                 <span>📦</span>
                 <p>{t.noOrders}</p>
               </div>
             ) : (
               <div className="orders-grid">
-                {orders.map(order => (
+                {filteredOrders.map(order => (
                   <article className="order-card" key={order.order_id}>
 
                     <div className="order-card-heading">
@@ -2950,6 +3331,7 @@ placeholder="https://example.com/image.jpg"
                             💊 {item.product_name || item.name || 'Medicine'}
                             {' — '}
                             {t.quantity}: {item.quantity}
+                            {item.dosage_instructions ? ` · Dosage: ${item.dosage_instructions}` : ''}
                           </p>
                         ))
                       ) : (
@@ -3054,7 +3436,27 @@ placeholder="https://example.com/image.jpg"
                       </div>
                     )}
 
-                    <div className="order-status-control">
+                    {order.is_archived ? (
+                      <button
+                        type="button"
+                        className="primary-button"
+                        style={{ marginTop: 12 }}
+                        onClick={() => restoreOrder(order.order_id)}
+                      >
+                        ↩ Restore Order
+                      </button>
+                    ) : adminRole === 'admin' ? (
+                      <button
+                        type="button"
+                        className="text-action"
+                        style={{ marginTop: 12, color: '#b91c1c' }}
+                        onClick={() => openArchiveModal(order)}
+                      >
+                        Archive Order
+                      </button>
+                    ) : null}
+
+                    {!order.is_archived && <div className="order-status-control">
                       <label>{t.status}</label>
                       <select
                         value={order.order_status || 'Pending'}
@@ -3079,7 +3481,7 @@ placeholder="https://example.com/image.jpg"
                             Order processing is blocked until the prescription is approved.
                           </small>
                         )}
-                    </div>
+                    </div>}
 
                   </article>
                 ))}
@@ -3201,7 +3603,10 @@ placeholder="https://example.com/image.jpg"
                         ? 'language-option selected'
                         : 'language-option'
                     }
-                    onClick={() => setLanguage(item.value)}
+                    onClick={() => {
+                      setLanguage(item.value);
+                      showMessage(`Dashboard language changed to ${item.label}.`);
+                    }}
                   >
                     <span>{item.flag}</span>
                     <strong>{item.label}</strong>
@@ -3280,7 +3685,7 @@ placeholder="https://example.com/image.jpg"
           </section>
         )}
 
-      </main>
+      </motion.main>
 
       {/* PRESCRIPTION PREVIEW */}
       {prescriptionPreview && (
@@ -3412,6 +3817,14 @@ placeholder="https://example.com/image.jpg"
           </div>
         </div>
       )}
+
+      {/* CUSTOM ARCHIVE ORDER CONFIRMATION MODAL */}
+      <ArchiveOrderModal
+        isOpen={showArchiveModal}
+        order={selectedArchiveOrder}
+        onClose={closeArchiveModal}
+        onConfirm={archiveOrder}
+      />
 
     </div>
   );

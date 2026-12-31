@@ -6,10 +6,13 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   plugins: [
     react(),
+
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: 'auto',
 
       includeAssets: [
+        'favicon.ico',
         'apple-touch-icon.png'
       ],
 
@@ -18,13 +21,13 @@ export default defineConfig({
         name: 'Haramaya Online Pharmacy',
         short_name: 'Haramaya Pharmacy',
         description: 'Your Health, Our Priority.',
-        theme_color: '#087f5b',
-        background_color: '#ffffff',
+        theme_color: '#08637f',
+        background_color: '#f5f8fa',
         display: 'standalone',
-        orientation: 'portrait',
+        display_override: ['standalone', 'minimal-ui'],
+        orientation: 'any',
         start_url: '/',
         scope: '/',
-
         icons: [
           {
             src: '/pwa-192x192.png',

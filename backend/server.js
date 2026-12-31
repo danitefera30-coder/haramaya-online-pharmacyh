@@ -1,110 +1,94 @@
 
-require('dotenv').config();
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
-
-const db = require('./config/db');
+const http = require('http');
+const { Server } = require('socket.io');
+require('dotenv').config();
 
 const app = express();
-const PORT = Number(process.env.PORT || 3000);
+const server = http.createServer(app);
 
-// Check JWT secret
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.includes('replace_this')) {
-  console.warn('WARNING: Set a private JWT_SECRET in your .env file.');
-}
-
-// Create prescription upload directory
-const prescriptionDir = path.join(
-  __dirname,
-  'uploads',
-  'prescriptions'
-);
-
-fs.mkdirSync(prescriptionDir, { recursive: true });
-
-// Security and middleware
-app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors());
-app.use(express.json({ limit: '5mb' }));
-app.use(express.urlencoded({ extended: true }));
-
-// ==========================================
-// SERVE UPLOADED PRESCRIPTION IMAGES
-// ==========================================
-
-
-
-// ==========================================
-// AUTHENTICATION RATE LIMIT
-// ==========================================
-
-app.use(
-  '/api/auth',
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 40
-  })
-);
-
-// ==========================================
-// DATABASE HEALTH CHECK
-// ==========================================
-
-app.get('/api/health', async (_req, res) => {
-  try {
-    await db.query('SELECT 1');
-
-    res.json({
-      status: 'ok',
-      message: 'Haramaya Online Pharmacy API is running.',
-      database: 'connected'
-    });
-  } catch (error) {
-    res.status(503).json({
-      status: 'error',
-      message: 'API is running but database is unavailable.'
-    });
+const io = new Server(server, {
+  cors: {
+    origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    credentials: true
   }
 });
 
-// ==========================================
-// API ROUTES
-// ==========================================
+const PORT = process.env.PORT || 3000;
 
+// MIDDLEWARE
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: {
+      policy: 'cross-origin'
+    }
+  })
+);
+
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+  credentials: true
+}));
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// UPLOAD DIRECTORIES
+const uploadsDir = path.join(__dirname, 'uploads');
+const prescriptionsDir = path.join(uploadsDir, 'prescriptions');
+const medicinesDir = path.join(uploadsDir, 'medicines');
+
+fs.mkdirSync(prescriptionsDir, { recursive: true });
+fs.mkdirSync(medicinesDir, { recursive: true });
+
+app.use('/uploads', express.static(uploadsDir));
+
+// HEALTH CHECK
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    message: 'Haramaya Online Pharmacy API is running.',
+    database: 'Check database connection separately.'
+  });
+});
+
+// ROUTES
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/products', require('./routes/products'));
-app.use('/api/orders', require('./routes/orders'));
 
-// ==========================================
-// HANDLE UNKNOWN API ROUTES
-// ==========================================
+const ordersRouter = require('./routes/orders');
+ordersRouter.io = io;
+app.use('/api/orders', ordersRouter);
 
-app.use('/api', (_req, res) => {
-  res.status(404).json({
-    message: 'API endpoint not found.'
+app.use('/api/payments', require('./routes/payments'));
+
+// SOCKET CONNECTION
+io.on('connection', (socket) => {
+  console.log('Client connected:', socket.id);
+
+  socket.on('disconnect', () => {
+    console.log('Client disconnected:', socket.id);
   });
 });
 
-// ==========================================
-// GLOBAL ERROR HANDLER
-// ==========================================
+// ERROR HANDLER
+app.use((err, req, res, next) => {
+  console.error('Server error:', err);
 
-app.use((err, _req, res, _next) => {
-  console.error(err);
+  if (res.headersSent) return next(err);
 
-  res.status(500).json({
-    message: 'Unexpected server error.'
+  res.status(err.status || 500).json({
+    message: err.message || 'Internal server error.'
   });
 });
 
-// ==========================================
 // START SERVER
-// ==========================================
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on port ${PORT}`);
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Haramaya Pharmacy API running on port ${PORT}`);
 });

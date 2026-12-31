@@ -1,30 +1,180 @@
 
-/* =========================================
+/* =====================================================
    HARAMAYA ONLINE PHARMACY
-   PROFESSIONAL DESIGN SYSTEM
-========================================= */
+   COMPLETE ANIMATED BLUE & WHITE DESIGN
+   Customer Website + Admin Dashboard
+===================================================== */
+
+/* =====================================================
+   1. DESIGN SYSTEM
+===================================================== */
 
 :root {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
-  color: #233449;
-  background: #f5f8fc;
-  font-size: 14px;
 
-  --primary: #087f78;
-  --primary-dark: #06645f;
-  --primary-light: #e5f5f2;
-  --navy: #142d4e;
-  --navy-light: #1e426b;
-  --text: #25364a;
+  --primary: #2674df;
+  --primary-dark: #1759b5;
+  --primary-light: #eaf3ff;
+
+  --navy: #142b4d;
+  --navy-light: #24476f;
+
+  --text: #26364d;
   --muted: #77869a;
-  --border: #e5ebf2;
-  --background: #f5f8fc;
+
+  --background: #f5f8ff;
   --white: #ffffff;
+
+  --border: #e3ebf7;
+
   --danger: #dc5050;
   --warning: #e6a23c;
   --success: #21966c;
+
   --shadow: 0 5px 20px rgba(25, 48, 75, 0.06);
+  --shadow-hover: 0 14px 35px rgba(22, 59, 100, 0.13);
+
+  --radius: 15px;
+  --transition: 0.3s ease;
+
+  color: var(--text);
+  background: var(--background);
+
+  font-size: 14px;
 }
+
+/* =====================================================
+   2. ANIMATIONS
+===================================================== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(38, 116, 223, 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(38, 116, 223, 0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -500px 0;
+  }
+  100% {
+    background-position: 500px 0;
+  }
+}
+
+@keyframes rotateSlow {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes heartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.13);
+  }
+}
+
+.animate-on-scroll {
+  animation: fadeUp 0.7s ease both;
+}
+
+.fade-in {
+  animation: fadeIn 0.7s ease both;
+}
+
+.slide-in-left {
+  animation: slideInLeft 0.7s ease both;
+}
+
+.slide-in-right {
+  animation: slideInRight 0.7s ease both;
+}
+
+/* =====================================================
+   3. GLOBAL RESET
+===================================================== */
 
 * {
   box-sizing: border-box;
@@ -34,6 +184,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
@@ -42,6 +193,7 @@ body {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
+  overflow-x: hidden;
 }
 
 button,
@@ -53,96 +205,225 @@ select {
 
 button {
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: all 0.25s ease;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 a {
   text-decoration: none;
 }
 
-/* =========================================
-   CUSTOMER NAVIGATION
-========================================= */
+img {
+  max-width: 100%;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   4. MAIN PHARMACY CONTAINER
+===================================================== */
+
+.pharmacy {
+  width: 100%;
+  min-height: 100vh;
+  background: #f5f8ff;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* =====================================================
+   5. CUSTOMER NAVIGATION
+===================================================== */
 
 .navbar {
-  min-height: 70px;
-  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  width: 100%;
+  min-height: 80px;
+  padding: 12px 4%;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 7%;
-  box-shadow: var(--shadow);
-  position: sticky;
-  top: 0;
-  z-index: 100;
+  gap: 18px;
+
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid #e5edfa;
+  box-shadow: 0 5px 22px rgba(28, 76, 135, 0.08);
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  animation: fadeDown 0.5s ease both;
 }
 
 .brand {
-  font-size: 19px;
-  font-weight: 800;
-  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.brand:hover {
+  transform: translateY(-2px);
+}
+
+.brand-icon {
+  width: 45px;
+  height: 45px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(135deg, #3489f5, #1759b5);
+  color: white;
+
+  padding: 8px;
+  border-radius: 13px;
+
+  box-shadow: 0 5px 14px rgba(38, 116, 223, 0.25);
 }
 
 .brand span:last-child {
   color: var(--navy);
 }
 
-.brand-icon {
-  background: var(--primary);
-  color: white;
-  padding: 8px;
-  border-radius: 9px;
-  margin-right: 7px;
-}
-
 .navbar nav {
   display: flex;
-  gap: 25px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 
 .navbar nav a {
-  color: #53657a;
-  font-weight: 600;
+  padding: 10px 13px;
+  color: #425875;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 10px;
+  transition: all 0.25s ease;
 }
 
 .navbar nav a:hover {
+  background: var(--primary-light);
   color: var(--primary);
+  transform: translateY(-2px);
 }
 
-.cart-button {
-  background: var(--primary-light);
+.navbar button {
+  min-height: 40px;
+  padding: 9px 13px;
+
+  border: 1px solid #e0eafa;
+  border-radius: 10px;
+
+  background: #f5f9ff;
   color: var(--primary-dark);
-  padding: 10px 16px;
-  border: none;
-  border-radius: 25px;
   font-weight: 700;
 }
 
-.cart-button span {
+.navbar button:hover {
   background: var(--primary);
+  border-color: var(--primary);
   color: white;
-  border-radius: 50%;
-  padding: 3px 8px;
-  margin-left: 5px;
+  transform: translateY(-2px);
 }
 
-/* =========================================
-   CUSTOMER HERO
-========================================= */
+.cart-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 11px 16px;
+
+  background: #edf5ff;
+  color: var(--primary-dark);
+
+  border: 1px solid #d5e6ff;
+  border-radius: 12px;
+
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.cart-button:hover {
+  background: var(--primary);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.cart-button span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 23px;
+  height: 23px;
+  padding: 2px 6px;
+
+  background: var(--primary);
+  color: white;
+
+  border-radius: 50%;
+  font-size: 11px;
+}
+
+.cart-button:hover span {
+  background: white;
+  color: var(--primary);
+}
+
+.customer-account,
+.display-settings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-link {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* =====================================================
+   6. HERO SECTION
+===================================================== */
 
 .hero {
   background: linear-gradient(120deg, #102e49, #087f78);
   color: white;
+
   padding: 75px 9%;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 30px;
+
   min-height: 420px;
+  overflow: hidden;
 }
 
 .hero-content {
   max-width: 600px;
+  animation: slideInLeft 0.8s ease both;
 }
 
 .eyebrow {
@@ -175,16 +456,23 @@ a {
 }
 
 .shop-button {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
   background: white;
   color: var(--primary-dark);
+
   padding: 13px 23px;
-  border-radius: 8px;
+  border-radius: 30px;
+
   font-weight: 700;
+  box-shadow: 0 6px 20px #00000018;
 }
 
 .shop-button:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px #00000025;
 }
 
 .hero-stats {
@@ -212,19 +500,24 @@ a {
   justify-content: center;
   align-items: center;
   min-width: 220px;
+  animation: slideInRight 0.8s ease both;
 }
 
 .medical-circle {
   width: 220px;
   height: 220px;
+
   background: #ffffff18;
   border: 2px solid #ffffff55;
   border-radius: 50%;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 12px;
+
+  animation: float 4s ease-in-out infinite;
 }
 
 .medical-circle span {
@@ -232,12 +525,273 @@ a {
   color: #a7e9d1;
 }
 
-/* =========================================
-   CUSTOMER PRODUCTS
-========================================= */
+/* =====================================================
+   7. MODERN BLUE HERO
+===================================================== */
+
+.modern-hero {
+  width: 94%;
+  min-height: 430px;
+
+  margin: 20px auto;
+  padding: 48px 6%;
+
+  border-radius: 22px;
+
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 35px;
+
+  overflow: hidden;
+
+  color: var(--navy);
+
+  background:
+    radial-gradient(circle at 15% 15%, #ffffff 0, transparent 35%),
+    linear-gradient(120deg, #edf5ff, #dceaff 65%, #c8e0ff);
+
+  animation: fadeIn 0.8s ease both;
+}
+
+.modern-hero-content {
+  max-width: 620px;
+  animation: slideInLeft 0.8s ease both;
+}
+
+.modern-hero .eyebrow {
+  color: var(--primary);
+}
+
+.modern-hero h1 {
+  color: var(--navy);
+  font-size: clamp(34px, 4.5vw, 55px);
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+}
+
+.modern-hero h1 span {
+  display: block;
+  color: var(--primary);
+}
+
+.modern-hero .hero-description {
+  color: #40536d;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.9;
+  max-width: 500px;
+  margin-bottom: 26px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.modern-hero .shop-button {
+  background: var(--primary);
+  color: white;
+  border-radius: 30px;
+  padding: 13px 22px;
+}
+
+.modern-hero .shop-button:hover {
+  background: var(--primary-dark);
+  color: white;
+}
+
+.upload-prescription-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 13px 22px;
+
+  border: 1px solid var(--primary);
+  border-radius: 30px;
+
+  color: var(--primary-dark);
+  background: white;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.upload-prescription-button:hover {
+  background: var(--primary-light);
+  transform: translateY(-2px);
+}
+
+.modern-hero .hero-stats {
+  margin-top: 30px;
+}
+
+.modern-hero .hero-stats strong {
+  color: var(--primary-dark);
+}
+
+.modern-hero .hero-stats small {
+  color: #64758b;
+}
+
+/* =====================================================
+   8. PHARMACIST HERO IMAGE
+===================================================== */
+
+.modern-hero-image {
+  width: 100%;
+  max-width: 560px;
+  height: 390px;
+  min-height: 0;
+
+  margin: 0 auto;
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  animation: slideInRight 0.9s ease both;
+}
+
+.modern-hero-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center 30%;
+
+  border-radius: 22px;
+  box-shadow: 0 15px 40px #173b6920;
+
+  transition: transform 0.5s ease;
+}
+
+.modern-hero-image:hover img {
+  transform: scale(1.025);
+}
+
+.hero-image-label {
+  position: absolute;
+  left: -15px;
+  bottom: 20px;
+
+  background: white;
+  color: var(--primary-dark);
+
+  padding: 12px 18px;
+  border-radius: 12px;
+
+  box-shadow: 0 8px 25px #173b6920;
+  font-weight: 800;
+  animation: fadeUp 1s ease both;
+}
+
+.hero-image-label span {
+  margin-right: 7px;
+  color: var(--primary);
+}
+
+/* =====================================================
+   9. HEALTH CATEGORY SECTION
+===================================================== */
+
+.health-concerns {
+  padding: 40px 7% 25px;
+}
+
+.health-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.health-heading h2 {
+  color: var(--navy);
+  font-size: 25px;
+  margin-bottom: 5px;
+}
+
+.health-heading p:not(.eyebrow) {
+  color: var(--muted);
+}
+
+.health-heading a {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.health-category-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.health-category-card {
+  min-height: 125px;
+  padding: 17px 10px;
+
+  border: 1px solid #e4ebf6;
+  border-radius: 14px;
+
+  background: white;
+  color: var(--text);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  box-shadow: 0 4px 15px #142d4e08;
+  transition: all 0.3s ease;
+}
+
+.health-category-card:hover {
+  border-color: #a9c9f7;
+  background: #f1f7ff;
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: var(--shadow-hover);
+}
+
+.health-category-card span {
+  width: 52px;
+  height: 52px;
+
+  border-radius: 14px;
+  background: #edf4ff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 27px;
+  transition: transform 0.3s ease;
+}
+
+.health-category-card:hover span {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+.health-category-card strong {
+  font-size: 12px;
+  text-align: center;
+}
+
+/* =====================================================
+   10. MEDICINE CATALOG
+===================================================== */
 
 .products-section {
   padding: 55px 7%;
+}
+
+.products-section .eyebrow {
+  color: var(--primary);
 }
 
 .section-heading {
@@ -266,6 +820,10 @@ a {
   font-weight: 700;
 }
 
+/* =====================================================
+   11. SEARCH AND FILTERS
+===================================================== */
+
 .filters {
   display: flex;
   gap: 12px;
@@ -276,15 +834,35 @@ a {
 .filters select {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 12px;
   outline: none;
+  transition: var(--transition);
 }
 
 .filters input {
   flex: 1;
   min-width: 0;
 }
+
+.filters input:focus,
+.filters select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px #2674df15;
+}
+
+.favourites-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* =====================================================
+   12. PRODUCT GRID AND CARDS
+===================================================== */
 
 .product-grid {
   display: grid;
@@ -295,23 +873,32 @@ a {
 .product-card {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 15px;
   overflow: hidden;
-  transition: 0.2s ease;
+
+  box-shadow: 0 4px 18px #142d4e08;
+  transition: all 0.3s ease;
+
+  animation: fadeUp 0.6s ease both;
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow);
+  transform: translateY(-7px);
+  box-shadow: var(--shadow-hover);
+  border-color: #b7d2fa;
 }
 
 .product-image {
-  height: 150px;
-  background: #eaf6f3;
+  height: 165px;
+
+  background: linear-gradient(145deg, #edf5ff, #e2edff);
+
   display: flex;
   justify-content: center;
   align-items: center;
+
   position: relative;
+  overflow: hidden;
 }
 
 .product-image > span:first-child {
@@ -323,17 +910,72 @@ a {
   height: 100%;
   object-fit: contain;
   padding: 12px;
+  transition: transform 0.4s ease;
+}
+
+.product-card:hover .product-image img {
+  transform: scale(1.09);
+}
+
+.medicine-image-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 48px;
+  color: var(--primary);
 }
 
 .prescription {
   position: absolute;
   bottom: 8px;
   right: 8px;
+
   background: #fff2dc;
   color: #95600f;
+
   font-size: 10px;
   padding: 5px 8px;
   border-radius: 5px;
+}
+
+.favourite-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+
+  background: white;
+  color: #8290a3;
+  font-size: 18px;
+
+  box-shadow: 0 3px 12px #142d4e15;
+  transition: all 0.25s ease;
+}
+
+.favourite-button:hover {
+  background: #fff0f2;
+  color: #e04462;
+  transform: scale(1.12);
+}
+
+.favourite-button.favourite-active {
+  color: #e04462;
+  background: #fff0f2;
+}
+
+.favourite-button.favourite-active:hover {
+  animation: heartbeat 0.6s ease;
 }
 
 .product-info {
@@ -341,6 +983,7 @@ a {
 }
 
 .category {
+  display: inline-block;
   font-size: 10px;
   color: var(--primary-dark);
   font-weight: 700;
@@ -352,6 +995,7 @@ a {
 .product-info h3 {
   margin-top: 12px;
   font-size: 15px;
+  line-height: 1.5;
   color: var(--navy);
 }
 
@@ -365,6 +1009,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 13px;
 }
 
@@ -377,35 +1022,137 @@ a {
   color: var(--muted);
 }
 
+.details-button {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+
+  background: #edf4ff;
+  border: 1px solid #d6e5fb;
+  border-radius: 8px;
+
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.details-button:hover {
+  background: #dceaff;
+  transform: translateY(-1px);
+}
+
 .add-button {
   width: 100%;
   background: var(--primary);
   color: white;
   border: none;
-  border-radius: 7px;
+  border-radius: 9px;
   padding: 11px;
   font-weight: 700;
 }
 
 .add-button:hover {
   background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px #2674df30;
 }
 
 .add-button:disabled {
   background: #aab6bd;
   cursor: not-allowed;
+  transform: none;
 }
 
-/* =========================================
-   CART AND CHECKOUT
-========================================= */
+/* =====================================================
+   13. MEDICINE DETAILS MODAL
+===================================================== */
+
+.medicine-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background: rgba(10, 25, 45, 0.65);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  animation: fadeIn 0.25s ease both;
+}
+
+.medicine-modal {
+  position: relative;
+  width: min(600px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+
+  background: white;
+  padding: 25px;
+  border-radius: 18px;
+
+  box-shadow: 0 20px 60px #00000030;
+  animation: zoomIn 0.3s ease both;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #edf4ff;
+  color: var(--navy);
+  font-size: 20px;
+}
+
+.modal-close:hover {
+  background: #dceaff;
+  transform: rotate(90deg);
+}
+
+.modal-product-image {
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+  margin-bottom: 18px;
+  border-radius: 12px;
+}
+
+.prescription-notice {
+  padding: 12px 15px;
+  margin: 15px 0;
+  background: #fff5e5;
+  color: #95600f;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+/* =====================================================
+   14. CART SECTION
+===================================================== */
 
 .cart-section {
   background: white;
   margin: 20px 7% 50px;
   padding: 25px;
-  border-radius: 12px;
+
+  border: 1px solid var(--border);
+  border-radius: 15px;
+
   box-shadow: var(--shadow);
+  animation: fadeUp 0.5s ease both;
 }
 
 .cart-section h2 {
@@ -418,6 +1165,7 @@ a {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
 }
@@ -435,17 +1183,27 @@ a {
   border-radius: 5px;
 }
 
+.cart-item button:hover {
+  background: #ffe0dd;
+  transform: scale(1.04);
+}
+
 .cart-section h3 {
   text-align: right;
   margin-top: 18px;
 }
 
+/* =====================================================
+   15. CHECKOUT FORM
+===================================================== */
+
 .checkout-form {
   margin-top: 25px;
   padding: 22px;
-  background: #f3f9f7;
-  border: 1px solid #dceee8;
-  border-radius: 12px;
+
+  background: #f1f6ff;
+  border: 1px solid #dce8fb;
+  border-radius: 14px;
 }
 
 .checkout-form h3 {
@@ -460,16 +1218,24 @@ a {
   width: 100%;
   padding: 12px;
   margin-bottom: 13px;
+
   border: 1px solid #dce5e9;
   border-radius: 7px;
   background: white;
 }
 
+.checkout-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
 .checkout-form button {
   width: 100%;
   padding: 13px;
+
   background: var(--primary);
   color: white;
+
   border: none;
   border-radius: 8px;
   font-weight: 700;
@@ -477,16 +1243,43 @@ a {
 
 .checkout-form button:hover {
   background: var(--primary-dark);
+  transform: translateY(-2px);
 }
 
-/* =========================================
-   ABOUT AND FOOTER
-========================================= */
+.prescription-upload {
+  display: block;
+  padding: 15px;
+  margin: 15px 0;
+
+  border: 2px dashed #b8cfee;
+  border-radius: 10px;
+
+  background: #f7faff;
+  color: var(--primary-dark);
+}
+
+.prescription-upload input {
+  margin-top: 10px;
+}
+
+.prescription-preview {
+  max-width: 220px;
+  max-height: 220px;
+  margin: 12px 0;
+
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  object-fit: contain;
+}
+
+/* =====================================================
+   16. ABOUT SECTION
+===================================================== */
 
 .about-section {
-  background: #e5f3ed;
+  background: linear-gradient(135deg, #eaf3ff, #f7faff);
   text-align: center;
-  padding: 45px 20px;
+  padding: 65px 20px;
 }
 
 .about-section h2 {
@@ -495,17 +1288,36 @@ a {
 }
 
 .about-section p {
-  color: #63766d;
+  color: #63758d;
 }
 
+/* =====================================================
+   17. FOOTER
+===================================================== */
+
 footer {
-  background: #102e49;
-  color: #d7eee5;
+  background: var(--navy);
+  color: #d7e8fb;
+
   text-align: center;
-  padding: 25px;
+  padding: 35px 20px;
+
   line-height: 2;
   font-size: 12px;
 }
+
+footer a {
+  color: #9fcaff;
+  transition: color 0.2s ease;
+}
+
+footer a:hover {
+  color: white;
+}
+
+/* =====================================================
+   18. MESSAGES AND NOTIFICATIONS
+===================================================== */
 
 .message {
   text-align: center;
@@ -521,9 +1333,135 @@ footer {
   margin-bottom: 18px;
 }
 
-/* =========================================
-   ADMIN DASHBOARD GENERAL
-========================================= */
+.success-message {
+  padding: 15px;
+  background: #e8f8ef;
+  color: #167447;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+/* =====================================================
+   19. DARK MODE
+===================================================== */
+
+.dark-mode {
+  background: #111c2d;
+  color: #e8eef8;
+}
+
+.dark-mode .navbar,
+.dark-mode .product-card,
+.dark-mode .cart-section,
+.dark-mode .health-category-card,
+.dark-mode .medicine-modal,
+.dark-mode .admin-header,
+.dark-mode .admin-stat,
+.dark-mode .admin-orders,
+.dark-mode .admin-order-card,
+.dark-mode .admin-login {
+  background: #1c2b40;
+  color: #e8eef8;
+  border-color: #34445b;
+}
+
+.dark-mode .navbar nav a {
+  color: #d5e2f0;
+}
+
+.dark-mode .navbar nav a:hover {
+  background: #263b57;
+  color: #75b0ff;
+}
+
+.dark-mode .brand,
+.dark-mode .brand span:last-child,
+.dark-mode .product-info h3,
+.dark-mode .section-heading h2,
+.dark-mode .health-heading h2,
+.dark-mode .cart-section h2,
+.dark-mode .admin-header h1,
+.dark-mode .admin-stat strong,
+.dark-mode .admin-orders > h2,
+.dark-mode .admin-orders > h3,
+.dark-mode .admin-order-card h3 {
+  color: #e8eef8;
+}
+
+.dark-mode .product-info > p,
+.dark-mode .health-heading p:not(.eyebrow),
+.dark-mode .product-bottom small,
+.dark-mode .admin-header p,
+.dark-mode .admin-order-card p {
+  color: #b5c3d5;
+}
+
+.dark-mode .health-category-card strong {
+  color: #e8eef8;
+}
+
+.dark-mode .health-category-card span {
+  background: #293e59;
+}
+
+.dark-mode .filters input,
+.dark-mode .filters select {
+  background: #22334b;
+  color: white;
+  border-color: #40536d;
+}
+
+.dark-mode .checkout-form,
+.dark-mode .medicine-form {
+  background: #22334b;
+  border-color: #40536d;
+}
+
+.dark-mode .checkout-form h3,
+.dark-mode .medicine-form h3 {
+  color: #8dbbff;
+}
+
+.dark-mode .checkout-form input,
+.dark-mode .checkout-form textarea,
+.dark-mode .medicine-form input,
+.dark-mode .medicine-form textarea,
+.dark-mode .medicine-form select {
+  background: #17283e;
+  color: white;
+  border-color: #40536d;
+}
+
+.dark-mode .about-section {
+  background: #1c2b40;
+}
+
+.dark-mode .about-section h2,
+.dark-mode .about-section p {
+  color: #e8eef8;
+}
+
+.dark-mode .product-image {
+  background: #263b57;
+}
+
+.dark-mode .medicine-modal {
+  color: #e8eef8;
+}
+
+.dark-mode .favourites-filter {
+  color: #e8eef8;
+}
+
+.dark-mode .admin-order-card select {
+  background: #17283e;
+  color: white;
+  border-color: #40536d;
+}
+
+/* =====================================================
+   20. ADMIN DASHBOARD GENERAL
+===================================================== */
 
 .admin-page {
   min-height: 100vh;
@@ -539,21 +1477,26 @@ footer {
   gap: 22px;
 }
 
-/* =========================================
-   ADMIN SIDEBAR
-========================================= */
+/* =====================================================
+   21. ADMIN SIDEBAR
+===================================================== */
 
 .admin-sidebar {
   width: 225px;
   min-width: 225px;
   min-height: calc(100vh - 44px);
+
   background: linear-gradient(180deg, #142f50, #102640);
   color: white;
+
   padding: 23px 14px;
   border-radius: 13px;
+
   position: sticky;
   top: 15px;
+
   box-shadow: 0 8px 25px #142d4e20;
+  animation: slideInLeft 0.5s ease both;
 }
 
 .admin-sidebar h2 {
@@ -577,26 +1520,38 @@ footer {
 .admin-sidebar nav button {
   width: 100%;
   text-align: left;
+
   background: transparent;
   color: #d5e2f0;
+
   border: none;
   padding: 11px 12px;
   margin: 0;
+
   border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
+
+  transition: all 0.25s ease;
 }
 
 .admin-sidebar nav button:hover {
   background: #ffffff18;
   color: white;
-  transform: none;
+  transform: translateX(4px);
+}
+
+.admin-sidebar nav button.active,
+.admin-sidebar nav button[aria-current="page"] {
+  background: #2674df;
+  color: white;
 }
 
 .admin-sidebar > button {
   width: 100%;
   margin: 10px 0 0;
   text-align: left;
+
   background: #ffffff12;
   color: white;
   font-size: 12px;
@@ -607,13 +1562,14 @@ footer {
   transform: none;
 }
 
-/* =========================================
-   ADMIN MAIN CONTENT
-========================================= */
+/* =====================================================
+   22. ADMIN MAIN CONTENT
+===================================================== */
 
 .admin-main {
   flex: 1;
   min-width: 0;
+  animation: fadeUp 0.5s ease both;
 }
 
 .admin-header {
@@ -621,9 +1577,11 @@ footer {
   justify-content: space-between;
   align-items: center;
   gap: 15px;
+
   background: white;
   padding: 19px 22px;
   border-radius: 12px;
+
   margin-bottom: 22px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
@@ -644,16 +1602,18 @@ footer {
   margin: 3px;
 }
 
-/* =========================================
-   ADMIN BUTTONS
-========================================= */
+/* =====================================================
+   23. ADMIN BUTTONS
+===================================================== */
 
 .admin-page button {
   background: var(--primary);
   color: white;
+
   border: none;
   padding: 9px 14px;
   border-radius: 7px;
+
   font-size: 12px;
   font-weight: 600;
 }
@@ -676,9 +1636,9 @@ footer {
   background: #64748b;
 }
 
-/* =========================================
-   ADMIN STATISTICS
-========================================= */
+/* =====================================================
+   24. ADMIN STATISTICS
+===================================================== */
 
 .admin-stats {
   display: grid;
@@ -691,14 +1651,19 @@ footer {
   background: white;
   padding: 20px;
   border-radius: 11px;
+
   border: 1px solid var(--border);
   border-top: 3px solid var(--primary);
+
   box-shadow: var(--shadow);
-  transition: 0.2s;
+  transition: all 0.3s ease;
+
+  animation: fadeUp 0.6s ease both;
 }
 
 .admin-stat:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
 }
 
 .admin-stat h3 {
@@ -714,18 +1679,21 @@ footer {
   font-weight: 800;
 }
 
-/* =========================================
-   ADMIN SECTIONS
-========================================= */
+/* =====================================================
+   25. ADMIN SECTIONS
+===================================================== */
 
 .admin-orders {
   background: white;
   padding: 22px;
   margin-bottom: 22px;
+
   border-radius: 12px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+
   scroll-margin-top: 20px;
+  animation: fadeUp 0.5s ease both;
 }
 
 .admin-orders > h2 {
@@ -742,16 +1710,18 @@ footer {
   margin: 20px 0 12px;
 }
 
-/* =========================================
-   MEDICINE FORM
-========================================= */
+/* =====================================================
+   26. MEDICINE FORM
+===================================================== */
 
 .medicine-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 13px;
+
   background: #f7f9fc;
   border: 1px solid var(--border);
+
   padding: 19px;
   border-radius: 10px;
   margin-bottom: 22px;
@@ -770,6 +1740,7 @@ footer {
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
+
   border: 1px solid #dce4ed;
   border-radius: 7px;
   background: white;
@@ -798,22 +1769,26 @@ footer {
   margin: 0;
 }
 
-/* =========================================
-   ADMIN MEDICINE AND ORDER CARDS
-========================================= */
+/* =====================================================
+   27. ADMIN MEDICINE AND ORDER CARDS
+===================================================== */
 
 .admin-order-card {
   background: white;
   border: 1px solid var(--border);
   border-radius: 10px;
+
   padding: 17px;
   margin: 12px 0;
-  transition: 0.2s;
+
+  transition: all 0.25s ease;
+  animation: fadeUp 0.5s ease both;
 }
 
 .admin-order-card:hover {
   box-shadow: var(--shadow);
-  border-color: #cbdedc;
+  border-color: #b7d2fa;
+  transform: translateY(-2px);
 }
 
 .admin-order-card h3 {
@@ -854,24 +1829,29 @@ footer {
   width: auto;
   min-width: 120px;
   padding: 8px;
+
   background: white;
   border: 1px solid var(--border);
   border-radius: 7px;
 }
 
-/* =========================================
-   ADMIN LOGIN
-========================================= */
+/* =====================================================
+   28. ADMIN LOGIN
+===================================================== */
 
 .admin-login {
   width: min(400px, 100%);
   margin: 65px auto;
   padding: 32px;
+
   background: white;
   border-radius: 14px;
   border: 1px solid var(--border);
+
   box-shadow: 0 12px 40px #142d4e12;
   text-align: center;
+
+  animation: zoomIn 0.5s ease both;
 }
 
 .admin-login h1 {
@@ -894,8 +1874,10 @@ footer {
 .admin-login input {
   width: 100%;
   padding: 12px;
+
   border: 1px solid var(--border);
   border-radius: 7px;
+
   background: white;
   font-size: 12px;
 }
@@ -904,9 +1886,55 @@ footer {
   width: 100%;
 }
 
-/* =========================================
-   INPUT VISIBILITY
-========================================= */
+/* =====================================================
+   29. ADMIN MESSAGES
+===================================================== */
+
+.admin-message {
+  background: #e7f4ff;
+  color: #17578a;
+
+  padding: 12px 15px;
+  border-radius: 7px;
+  margin-bottom: 15px;
+
+  font-size: 12px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px 10px;
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status-pending {
+  background: #fff3d9;
+  color: #946200;
+}
+
+.status-approved,
+.status-delivered,
+.status-verified {
+  background: #e2f7eb;
+  color: #167447;
+}
+
+.status-rejected,
+.status-cancelled,
+.status-expired {
+  background: #ffe8e6;
+  color: #a22c24;
+}
+
+/* =====================================================
+   30. INPUT VISIBILITY AND FOCUS
+===================================================== */
 
 input,
 textarea,
@@ -925,27 +1953,41 @@ input:focus,
 textarea:focus,
 select:focus {
   border-color: var(--primary) !important;
-  outline: 2px solid #087f781a;
+  outline: 2px solid #2674df1a;
+  box-shadow: 0 0 0 3px rgba(38, 116, 223, 0.10);
 }
 
 input[type="checkbox"] {
   accent-color: var(--primary);
 }
 
-.admin-message {
-  background: #e7f4ff;
-  color: #17578a;
-  padding: 12px 15px;
-  border-radius: 7px;
-  margin-bottom: 15px;
-  font-size: 12px;
-}
+/* =====================================================
+   31. TABLET RESPONSIVE
+===================================================== */
 
-/* =========================================
-   RESPONSIVE TABLET
-========================================= */
+@media (max-width: 1100px) {
+  .navbar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 
-@media (max-width: 950px) {
+  .navbar nav {
+    flex-wrap: wrap;
+  }
+
+  .modern-hero {
+    grid-template-columns: 1fr 0.85fr;
+    padding: 40px 5%;
+  }
+
+  .modern-hero-image {
+    height: 340px;
+  }
+
+  .health-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .admin-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -954,34 +1996,45 @@ input[type="checkbox"] {
     width: 190px;
     min-width: 190px;
   }
-
-  .admin-page {
-    padding: 15px;
-  }
 }
 
-/* =========================================
-   RESPONSIVE MOBILE
-========================================= */
+/* =====================================================
+   32. MOBILE RESPONSIVE
+===================================================== */
 
 @media (max-width: 700px) {
-
   .navbar {
     padding: 12px 4%;
     flex-wrap: wrap;
-    gap: 12px;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .brand {
+    font-size: 17px;
+  }
+
+  .brand-icon {
+    width: 39px;
+    height: 39px;
   }
 
   .navbar nav {
     order: 3;
     width: 100%;
     justify-content: center;
-    gap: 15px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .navbar nav a {
+    padding: 8px 10px;
     font-size: 12px;
   }
 
-  .brand {
-    font-size: 16px;
+  .navbar button {
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .hero {
@@ -999,6 +2052,60 @@ input[type="checkbox"] {
 
   .hero-stats {
     gap: 17px;
+  }
+
+  .modern-hero {
+    width: 94%;
+    padding: 32px 6%;
+    grid-template-columns: 1fr;
+    gap: 25px;
+    margin: 12px auto;
+  }
+
+  .modern-hero h1 {
+    font-size: 36px;
+  }
+
+  .modern-hero-image {
+    width: 100%;
+    height: 270px;
+    max-width: 100%;
+  }
+
+  .hero-image-label {
+    left: 10px;
+    bottom: 12px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .hero-actions a {
+    width: 100%;
+    text-align: center;
+  }
+
+  .health-concerns {
+    padding: 30px 5%;
+  }
+
+  .health-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .health-heading h2 {
+    font-size: 21px;
+  }
+
+  .health-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .health-category-card {
+    min-height: 110px;
   }
 
   .products-section {
@@ -1019,6 +2126,10 @@ input[type="checkbox"] {
     gap: 11px;
   }
 
+  .product-image {
+    height: 130px;
+  }
+
   .product-info {
     padding: 11px;
   }
@@ -1035,6 +2146,18 @@ input[type="checkbox"] {
   .cart-section {
     margin: 15px 4% 35px;
     padding: 17px;
+  }
+
+  .cart-item {
+    flex-wrap: wrap;
+  }
+
+  .checkout-form {
+    padding: 15px;
+  }
+
+  .medicine-modal {
+    padding: 20px;
   }
 
   .admin-page {
@@ -1115,9 +2238,9 @@ input[type="checkbox"] {
   }
 }
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+/* =====================================================
+   33. SMALL MOBILE
+===================================================== */
 
 @media (max-width: 380px) {
   .product-grid {
@@ -1128,26 +2251,69 @@ input[type="checkbox"] {
     grid-template-columns: 1fr;
   }
 
-  .hero h1 {
+  .hero h1,
+  .modern-hero h1 {
     font-size: 30px;
+  }
+
+  .modern-hero-image {
+    height: 230px;
+  }
+
+  .brand {
+    font-size: 15px;
   }
 }
 
-/* =========================================
-   ACCESSIBILITY
-========================================= */
+/* =====================================================
+   34. LOADING PLACEHOLDER
+===================================================== */
 
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #0a9489;
-  outline-offset: 3px;
+.loading-placeholder {
+  background: linear-gradient(
+    90deg,
+    #edf2f8 25%,
+    #f8fbff 50%,
+    #edf2f8 75%
+  );
+
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: 10px;
 }
+
+/* =====================================================
+   35. SCROLLBAR DESIGN
+===================================================== */
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #edf2f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b7c9df;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* =====================================================
+   36. REDUCED MOTION ACCESSIBILITY
+===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -1155,893 +2321,898 @@ a:focus-visible {
 
 
 
+/* ==========================================
+   HARAMAYA ONLINE PHARMACY
+   PREMIUM ANIMATION EFFECTS
+========================================== */
 
-/* =========================================
-   HARAMAYA PHARMACY - PREMIUM DESIGN UPGRADE
-   ADDITIONAL CSS - KEEP ALL EXISTING CODE
-========================================= */
-
-/* PREMIUM COLOUR ENHANCEMENTS */
-
-:root {
-  --accent: #d6a344;
-  --shadow-hover: 0 14px 35px rgba(22, 59, 50, 0.13);
+/* Scroll reveal */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(35px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
-/* NAVIGATION ENHANCEMENTS */
-
-.navbar {
-  backdrop-filter: blur(15px);
-  border-bottom: 1px solid #e5eee8;
+.animate-on-scroll.animate-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.navbar nav a {
-  transition: all 0.25s ease;
+/* Navigation */
+.navbar-animated {
+  animation: navbarSlideDown 0.8s ease both;
 }
 
-.navbar nav a:hover {
-  transform: translateY(-2px);
+@keyframes navbarSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.cart-button {
-  transition: all 0.25s ease;
+/* Hero entrance */
+.modern-hero.animate-visible .modern-hero-content {
+  animation: heroTextEnter 0.9s ease both;
 }
 
-.cart-button:hover {
-  background: var(--primary);
-  color: white;
-  transform: translateY(-2px);
+.modern-hero.animate-visible .modern-hero-image {
+  animation: heroImageEnter 1s ease both;
 }
 
-/* HERO ENHANCEMENTS */
-
-.hero {
-  background:
-    radial-gradient(circle at 85% 20%, #ffffff20, transparent 30%),
-    linear-gradient(120deg, #123d32, #16866a);
-  position: relative;
-  overflow: hidden;
+@keyframes heroTextEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-45px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.hero h1 {
-  letter-spacing: -1.5px;
+@keyframes heroImageEnter {
+  from {
+    opacity: 0;
+    transform: translateX(45px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }
 
-.hero-description {
-  font-size: 15px;
+/* Hero image hover */
+.modern-hero-image img {
+  transition: transform 0.6s ease;
 }
 
-.shop-button {
-  box-shadow: 0 6px 20px #00000018;
-  transition: all 0.25s ease;
+.modern-hero-image:hover img {
+  transform: scale(1.045);
 }
 
-.shop-button:hover {
-  background: var(--accent);
-  color: #163b32;
-  transform: translateY(-3px);
+/* Category cards */
+.health-category-card {
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
-.medical-circle {
-  box-shadow: 0 0 50px #ffffff12;
+.health-category-card:hover {
+  transform: translateY(-9px);
+  box-shadow: 0 15px 35px rgba(20, 45, 78, 0.14);
 }
 
-/* PRODUCT CARD ENHANCEMENTS */
-
+/* Medicine cards */
 .product-card {
-  border-radius: 16px;
-  box-shadow: 0 3px 14px rgba(22, 59, 50, 0.04);
-  transition: all 0.3s ease;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
 }
 
 .product-card:hover {
-  transform: translateY(-7px);
-  box-shadow: var(--shadow-hover);
-  border-color: #b8ddca;
-}
-
-.product-image {
-  background: linear-gradient(145deg, #edf8f2, #e1f1e8);
-  overflow: hidden;
+  transform: translateY(-9px);
+  box-shadow: 0 18px 38px rgba(20, 45, 78, 0.15);
 }
 
 .product-image img {
-  transition: transform 0.35s ease;
+  transition: transform 0.5s ease;
 }
 
 .product-card:hover .product-image img {
   transform: scale(1.07);
 }
 
-.product-info h3 {
-  line-height: 1.5;
-}
-
-.add-button {
-  border-radius: 9px;
-  transition: all 0.25s ease;
-}
-
-.add-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 14px #16866a30;
-}
-
-/* SECTION ENHANCEMENTS */
-
-.products-section {
-  padding-top: 65px;
-  padding-bottom: 65px;
-}
-
-.section-heading h2 {
-  letter-spacing: -0.5px;
-}
-
-.product-count {
-  border-radius: 30px;
-}
-
-/* CHECKOUT ENHANCEMENTS */
-
-.cart-section {
-  border: 1px solid var(--border);
-  border-radius: 15px;
-}
-
-.checkout-form {
-  background: #f0f8f3;
-  border-radius: 14px;
-}
-
+/* Buttons */
+.shop-button,
+.upload-prescription-button,
+.add-button,
+.details-button,
 .checkout-form button {
-  transition: all 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
 }
 
+.shop-button:hover,
+.upload-prescription-button:hover,
+.add-button:hover,
+.details-button:hover,
 .checkout-form button:hover {
-  transform: translateY(-2px);
-}
-
-/* ABOUT SECTION ENHANCEMENTS */
-
-.about-section {
-  background: linear-gradient(135deg, #e7f5ee, #f4faf6);
-  padding: 65px 20px;
-}
-
-/* FOOTER ENHANCEMENTS */
-
-footer {
-  background: #123d32;
-  padding: 35px 20px;
-}
-
-/* ADMIN DASHBOARD ENHANCEMENTS */
-
-.admin-sidebar {
-  background: linear-gradient(180deg, #123d32, #102c25);
-}
-
-.admin-header {
-  border-radius: 15px;
-}
-
-.admin-stat {
-  border-radius: 14px;
-  transition: all 0.3s ease;
-}
-
-.admin-stat:hover {
-  box-shadow: var(--shadow-hover);
-}
-
-.admin-orders {
-  border-radius: 15px;
-}
-
-.admin-order-card {
-  border-radius: 13px;
-  transition: all 0.25s ease;
-}
-
-.admin-order-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-}
-
-.admin-login {
-  border-radius: 18px;
-  box-shadow: 0 15px 45px rgba(22, 59, 50, 0.10);
-}
-
-/* INPUT AND FORM ENHANCEMENTS */
-
-input,
-textarea,
-select {
-  transition: border-color 0.2s ease,
-              box-shadow 0.2s ease;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  box-shadow: 0 0 0 4px #16866a15;
-}
-
-/* GENERAL BUTTON ANIMATIONS */
-
-button {
-  transition: all 0.25s ease;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(20, 45, 78, 0.16);
+  filter: brightness(1.05);
 }
 
 button:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
-/* SMOOTH PAGE ANIMATIONS */
-
-html {
-  scroll-behavior: smooth;
+/* Favourite button */
+.favourite-button {
+  transition: transform 0.25s ease;
 }
 
+.favourite-button:hover {
+  transform: scale(1.2);
+}
+
+/* Medicine details popup */
+.modal-animated {
+  animation: modalEnter 0.35s ease both;
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Cart items */
+.cart-item {
+  animation: cartItemEnter 0.4s ease both;
+}
+
+@keyframes cartItemEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* MOBILE DESIGN ENHANCEMENTS */
-
-@media (max-width: 700px) {
-  .products-section {
-    padding-top: 40px;
-    padding-bottom: 40px;
+    scroll-behavior: auto !important;
   }
 
-  .product-card {
-    border-radius: 12px;
-  }
-
-  .hero {
-    background: linear-gradient(140deg, #123d32, #16866a);
-  }
-
-  .admin-sidebar {
-    border-radius: 12px;
+  .animate-on-scroll {
+    opacity: 1;
+    transform: none;
   }
 }
 
 
-/* =========================================
-   HARAMAYA PHARMACY - BLUE MODERN HOMEPAGE
-========================================= */
 
-:root {
-  --primary: #2674df;
-  --primary-dark: #1759b5;
-  --primary-light: #eaf3ff;
-  --navy: #142b4d;
-}
 
-/* PAGE BACKGROUND */
-.pharmacy {
-  background: #f5f8ff;
-  color: #26364d;
-}
+/* =====================================================
+    PREMIUM LOGIN REQUIRED MODAL
+===================================================== */
 
-/* NAVIGATION */
-.navbar {
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom: 1px solid #e5edfa;
-}
+.login-required-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
 
-.brand {
-  color: #2674df;
-}
-
-.brand-icon {
-  background: #2674df;
-}
-
-.brand span:last-child {
-  color: #142b4d;
-}
-
-.navbar nav a:hover {
-  color: #2674df;
-}
-
-.cart-button {
-  background: #eaf3ff;
-  color: #1759b5;
-}
-
-/* HERO SECTION */
-.modern-hero {
-  margin: 20px auto;
-  width: 94%;
-  min-height: 430px;
-  padding: 55px 7%;
-  border-radius: 20px;
-  color: #142b4d;
-  background:
-    radial-gradient(circle at 15% 15%, #ffffff 0, transparent 35%),
-    linear-gradient(120deg, #edf5ff, #dceaff 65%, #c8e0ff);
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  align-items: center;
-  gap: 35px;
-  overflow: hidden;
-}
-
-.modern-hero .eyebrow {
-  color: #2674df;
-}
-
-.modern-hero h1 {
-  color: #142b4d;
-  font-size: clamp(34px, 4.5vw, 55px);
-  line-height: 1.15;
-  letter-spacing: -1.5px;
-}
-
-.modern-hero h1 span {
-  display: block;
-  color: #2674df;
-}
-
-.modern-hero .hero-description {
-  color: #586b84;
-  max-width: 500px;
-  font-size: 14px;
-}
-
-.hero-actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.modern-hero .shop-button {
-  background: #2674df;
-  color: white;
-  border-radius: 30px;
-  padding: 13px 22px;
-}
-
-.modern-hero .shop-button:hover {
-  background: #1759b5;
-  color: white;
-}
-
-.upload-prescription-button {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 13px 22px;
-  border: 1px solid #2674df;
-  border-radius: 30px;
-  color: #1759b5;
-  background: white;
-  font-weight: 700;
-  transition: 0.2s ease;
+
+  padding: 20px;
+
+  background: rgba(10, 27, 50, 0.68);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  animation: fadeIn 0.25s ease both;
 }
 
-.upload-prescription-button:hover {
-  background: #eaf3ff;
+.login-required-modal {
+  position: relative;
+
+  width: min(440px, 100%);
+  padding: 35px 28px 27px;
+
+  background: white;
+  border: 1px solid #e1eafa;
+  border-radius: 22px;
+
+  text-align: center;
+
+  box-shadow: 0 25px 70px rgba(10, 35, 70, 0.25);
+
+  animation: zoomIn 0.35s ease both;
+}
+
+.login-required-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f1f5fb;
+  color: #52647c;
+
+  border: none;
+  border-radius: 50%;
+}
+
+.login-required-close:hover {
+  background: #e4edfb;
+  color: var(--primary);
+  transform: rotate(90deg);
+}
+
+.login-required-icon {
+  width: 82px;
+  height: 82px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 5px auto 20px;
+
+  color: var(--primary);
+  background: linear-gradient(135deg, #eaf3ff, #d9eaff);
+
+  border: 1px solid #c9defc;
+  border-radius: 25px;
+
+  animation: float 3s ease-in-out infinite;
+}
+
+.login-required-modal h2 {
+  color: var(--navy);
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.login-required-modal > p {
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 23px;
+}
+
+.login-required-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 13px;
+
+  margin-bottom: 23px;
+
+  background: #f1f7ff;
+  border: 1px solid #dceaff;
+  border-radius: 11px;
+
+  color: #405b7e;
+  font-size: 12px;
+  text-align: left;
+}
+
+.login-required-note svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.login-required-actions {
+  display: grid;
+  gap: 11px;
+}
+
+.login-required-actions button {
+  width: 100%;
+  min-height: 45px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.login-required-login {
+  background: var(--primary);
+  color: white;
+  border: 1px solid var(--primary);
+}
+
+.login-required-login:hover {
+  background: var(--primary-dark);
+  box-shadow: 0 7px 18px #2674df35;
   transform: translateY(-2px);
 }
 
-.modern-hero .hero-stats {
-  margin-top: 30px;
+.login-required-register {
+  background: white;
+  color: var(--primary-dark);
+  border: 1px solid #cbdcf4;
 }
 
-.modern-hero .hero-stats strong {
-  color: #1759b5;
+.login-required-register:hover {
+  background: #edf5ff;
+  transform: translateY(-2px);
 }
 
-.modern-hero .hero-stats small {
-  color: #64758b;
+.login-required-footer {
+  margin-top: 19px;
+  color: #8492a5;
+  font-size: 11px;
 }
 
-/* HERO PHARMACIST IMAGE */
-.modern-hero-image {
-  position: relative;
-  height: 340px;
+.dark-mode .login-required-modal {
+  background: #1c2b40;
+  border-color: #34445b;
+}
+
+.dark-mode .login-required-modal h2 {
+  color: #e8eef8;
+}
+
+.dark-mode .login-required-modal > p,
+.dark-mode .login-required-footer {
+  color: #b5c3d5;
+}
+
+.dark-mode .login-required-note {
+  background: #263b57;
+  border-color: #40536d;
+  color: #d5e2f0;
+}
+
+.dark-mode .login-required-register {
+  background: #263b57;
+  color: #8dbbff;
+  border-color: #40536d;
+}
+
+@media (max-width: 480px) {
+  .login-required-modal {
+    padding: 30px 20px 23px;
+  }
+
+  .login-required-modal h2 {
+    font-size: 21px;
+  }
+}
+
+
+
+/* ADD TO CART SUCCESS NOTIFICATION */
+.cart-success-message {
+  position: fixed;
+  top: 90px;
+  right: 25px;
+  z-index: 10000;
   display: flex;
   align-items: center;
-  justify-content: center;
-}
-
-.modern-hero-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%;
-  border-radius: 20px;
-  box-shadow: 0 15px 40px #173b6920;
-}
-
-.hero-image-label {
-  position: absolute;
-  left: -15px;
-  bottom: 20px;
-  background: white;
-  color: #1759b5;
-  padding: 12px 18px;
+  gap: 14px;
+  width: min(390px, calc(100% - 30px));
+  padding: 18px;
+  background: #ffffff;
+  color: #1f2937;
+  border-left: 5px solid #16a34a;
   border-radius: 12px;
-  box-shadow: 0 8px 25px #173b6920;
-  font-weight: 800;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  animation: cartMessageSlide 0.3s ease-out;
 }
 
-.hero-image-label span {
-  margin-right: 7px;
-  color: #2674df;
-}
-
-/* HEALTH CONCERNS */
-.health-concerns {
-  padding: 40px 7% 25px;
-}
-
-.health-heading {
+.cart-success-icon {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 22px;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  color: white;
+  background: #16a34a;
+  border-radius: 50%;
+  font-size: 23px;
+  font-weight: bold;
 }
 
-.health-heading h2 {
-  color: #142b4d;
-  font-size: 25px;
+.cart-success-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-success-content strong {
+  display: block;
+  color: #15803d;
   margin-bottom: 5px;
+  font-size: 15px;
 }
 
-.health-heading p:not(.eyebrow) {
-  color: #77869a;
+.cart-success-content p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.health-heading a {
-  color: #2674df;
-  font-weight: 700;
+.cart-success-close {
+  border: none;
+  background: transparent;
+  color: #666;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 2px 5px;
 }
 
-.health-category-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 15px;
+.cart-success-close:hover {
+  color: #dc2626;
 }
 
-.health-category-card {
-  min-height: 125px;
-  padding: 17px 10px;
-  border: 1px solid #e4ebf6;
-  border-radius: 14px;
-  background: white;
-  color: #26364d;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  box-shadow: 0 4px 15px #142d4e08;
+@keyframes cartMessageSlide {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.health-category-card:hover {
-  border-color: #a9c9f7;
-  background: #f1f7ff;
-  transform: translateY(-4px);
+@media (max-width: 600px) {
+  .cart-success-message {
+    top: 75px;
+    right: 10px;
+    width: calc(100% - 20px);
+  }
 }
 
-.health-category-card span {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: #edf4ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 27px;
+
+
+
+
+
+/* =====================================================
+   HARAMAYA ONLINE PHARMACY
+   FINAL DESIGN FIXES AND PREMIUM POLISH
+   
+===================================================== */
+
+/* -----------------------------------------------------
+   1. SCROLL ANIMATION FIX
+----------------------------------------------------- */
+
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.75s ease,
+    transform 0.75s cubic-bezier(0.2, 0.7, 0.3, 1);
+  will-change: opacity, transform;
 }
 
-.health-category-card strong {
-  font-size: 12px;
-  text-align: center;
+.animate-on-scroll.animate-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-/* PRODUCT CATALOG */
-.products-section {
-  padding-top: 50px;
+/* Prevent hidden content when JavaScript has not activated
+   the scroll-reveal animation. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll,
+  .animate-on-scroll.animate-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
-.products-section .eyebrow {
-  color: #2674df;
+/* -----------------------------------------------------
+   2. DARK MODE INPUT COLOR FIX
+----------------------------------------------------- */
+
+.dark-mode input,
+.dark-mode textarea,
+.dark-mode select,
+.dark-mode .filters input,
+.dark-mode .filters select,
+.dark-mode .checkout-form input,
+.dark-mode .checkout-form textarea,
+.dark-mode .medicine-form input,
+.dark-mode .medicine-form textarea,
+.dark-mode .medicine-form select,
+.dark-mode .admin-login input,
+.dark-mode .admin-order-card select {
+  background-color: #17283e !important;
+  color: #f1f5fb !important;
+  border-color: #40536d !important;
+  caret-color: #8dbbff;
 }
 
-.section-heading h2 {
-  color: #142b4d;
+.dark-mode input::placeholder,
+.dark-mode textarea::placeholder {
+  color: #a5b5c9 !important;
+  opacity: 1;
 }
 
-.product-count {
-  background: #eaf3ff;
-  color: #1759b5;
+.dark-mode input:focus,
+.dark-mode textarea:focus,
+.dark-mode select:focus {
+  border-color: #75b0ff !important;
+  outline: 2px solid rgba(117, 176, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(117, 176, 255, 0.12);
 }
 
-.filters input,
-.filters select {
-  border-radius: 10px;
-  border-color: #e0e8f4;
+.dark-mode input[type="checkbox"] {
+  accent-color: #75b0ff;
 }
 
-.product-card {
-  border-radius: 15px;
-  border-color: #e5ebf5;
-  box-shadow: 0 4px 18px #142d4e08;
-}
+/* -----------------------------------------------------
+   3. DARK MODE CUSTOMER PAGE IMPROVEMENTS
+----------------------------------------------------- */
 
-.product-card:hover {
-  border-color: #b7d2fa;
-  box-shadow: 0 12px 28px #1d4e8915;
-}
-
-.product-image {
-  background: linear-gradient(145deg, #edf5ff, #e2edff);
-}
-
-.category {
-  background: #eaf3ff;
-  color: #1759b5;
-}
-
-.product-info h3 {
-  color: #142b4d;
-}
-
-.product-bottom strong {
-  color: #2674df;
-}
-
-.add-button,
-.checkout-form button {
-  background: #2674df;
-}
-
-.add-button:hover,
-.checkout-form button:hover {
-  background: #1759b5;
-}
-
-.details-button {
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 8px;
-  background: #edf4ff;
-  border: 1px solid #d6e5fb;
-  color: #1759b5;
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-.details-button:hover {
-  background: #dceaff;
-}
-
-/* CART AND CHECKOUT */
-.cart-section {
-  border: 1px solid #e3ebf7;
-  box-shadow: 0 8px 25px #142d4e0a;
-}
-
-.cart-section h2 {
-  color: #142b4d;
-}
-
-.checkout-form {
-  background: #f1f6ff;
-  border-color: #dce8fb;
-}
-
-.checkout-form h3 {
-  color: #1759b5;
-}
-
-/* ABOUT */
-.about-section {
-  background: linear-gradient(135deg, #eaf3ff, #f7faff);
-}
-
-.about-section h2 {
-  color: #142b4d;
-}
-
-footer {
-  background: #142b4d;
-}
-
-/* DARK MODE */
-.dark-mode {
+.dark-mode,
+.dark-mode .pharmacy {
   background: #111c2d;
   color: #e8eef8;
 }
 
-.dark-mode .navbar,
+.dark-mode .modern-hero {
+  background:
+    radial-gradient(circle at 15% 15%, #263b57 0, transparent 35%),
+    linear-gradient(120deg, #1c2b40, #223b59 65%, #29496d);
+  color: #e8eef8;
+}
+
+.dark-mode .modern-hero h1,
+.dark-mode .modern-hero .hero-description {
+  color: #e8eef8;
+}
+
+.dark-mode .modern-hero h1 span {
+  color: #8dbbff;
+}
+
+.dark-mode .modern-hero .hero-stats strong {
+  color: #9fcaff;
+}
+
+.dark-mode .modern-hero .hero-stats small {
+  color: #b5c3d5;
+}
+
+.dark-mode .health-category-card,
 .dark-mode .product-card,
-.dark-mode .cart-section,
-.dark-mode .health-category-card {
+.dark-mode .cart-section {
   background: #1c2b40;
-  color: #e8eef8;
   border-color: #34445b;
+  color: #e8eef8;
 }
 
-.dark-mode .navbar nav a,
+.dark-mode .health-category-card:hover,
+.dark-mode .product-card:hover {
+  background: #223650;
+  border-color: #5279a7;
+}
+
 .dark-mode .product-info h3,
-.dark-mode .section-heading h2,
-.dark-mode .health-heading h2 {
+.dark-mode .cart-section h2 {
   color: #e8eef8;
 }
 
-.dark-mode .health-category-card strong {
-  color: #e8eef8;
+.dark-mode .details-button {
+  background: #263b57;
+  border-color: #40536d;
+  color: #9fcaff;
 }
 
-.dark-mode .checkout-form {
+.dark-mode .details-button:hover {
+  background: #304b6c;
+}
+
+.dark-mode .prescription-upload {
   background: #22334b;
+  border-color: #5279a7;
+  color: #9fcaff;
 }
 
 .dark-mode .about-section {
+  background: linear-gradient(135deg, #17283e, #1c2b40);
+}
+
+.dark-mode .about-section p {
+  color: #b5c3d5;
+}
+
+.dark-mode .product-count {
+  background: #263b57;
+  color: #9fcaff;
+}
+
+/* -----------------------------------------------------
+   4. DARK MODE ADMIN DASHBOARD IMPROVEMENTS
+----------------------------------------------------- */
+
+.dark-mode .admin-page {
+  background: #111c2d;
+  color: #e8eef8;
+}
+
+.dark-mode .admin-sidebar {
+  background: linear-gradient(180deg, #0d2038, #101b2d);
+}
+
+.dark-mode .admin-header,
+.dark-mode .admin-stat,
+.dark-mode .admin-orders,
+.dark-mode .admin-order-card,
+.dark-mode .admin-login {
   background: #1c2b40;
+  border-color: #34445b;
+  color: #e8eef8;
 }
 
-/* TABLET */
-@media (max-width: 950px) {
-  .modern-hero {
-    padding: 40px 5%;
-    grid-template-columns: 1fr 0.8fr;
-  }
-
-  .health-category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.dark-mode .admin-stat h3 {
+  color: #b5c3d5;
 }
 
-/* MOBILE */
+.dark-mode .admin-stat strong,
+.dark-mode .admin-orders h2,
+.dark-mode .admin-orders h3,
+.dark-mode .admin-order-card h3,
+.dark-mode .admin-login h1 {
+  color: #e8eef8;
+}
+
+.dark-mode .admin-order-card p,
+.dark-mode .admin-header p,
+.dark-mode .admin-login > p {
+  color: #b5c3d5;
+}
+
+.dark-mode .admin-message {
+  background: #203d5d;
+  color: #b9d9ff;
+}
+
+.dark-mode .status-pending {
+  background: #493a20;
+  color: #ffd88a;
+}
+
+.dark-mode .status-approved,
+.dark-mode .status-delivered,
+.dark-mode .status-verified {
+  background: #183f34;
+  color: #8be0b5;
+}
+
+.dark-mode .status-rejected,
+.dark-mode .status-cancelled,
+.dark-mode .status-expired {
+  background: #482b32;
+  color: #ffaaa5;
+}
+
+/* -----------------------------------------------------
+   5. IMPROVED MODAL APPEARANCE
+----------------------------------------------------- */
+
+.medicine-modal,
+.login-required-modal {
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+}
+
+.medicine-modal {
+  scrollbar-width: thin;
+  scrollbar-color: #a9bfdc transparent;
+}
+
+.dark-mode .medicine-modal {
+  background: #1c2b40;
+  color: #e8eef8;
+  border: 1px solid #34445b;
+}
+
+.dark-mode .modal-close {
+  background: #293e59;
+  color: #e8eef8;
+}
+
+.dark-mode .modal-close:hover {
+  background: #365477;
+}
+
+/* -----------------------------------------------------
+   6. IMPROVED BUTTON INTERACTION
+----------------------------------------------------- */
+
+button,
+.shop-button,
+.upload-prescription-button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+button:disabled:hover {
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+
+/* -----------------------------------------------------
+   7. PRODUCT CARD POLISH
+----------------------------------------------------- */
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.product-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.product-info .product-bottom {
+  margin-top: auto;
+}
+
+.product-card:hover {
+  border-color: #9fc4fa;
+}
+
+.dark-mode .product-card:hover {
+  border-color: #5279a7;
+}
+
+/* -----------------------------------------------------
+   8. NOTIFICATION IMPROVEMENTS
+----------------------------------------------------- */
+
+.cart-success-message {
+  border: 1px solid #d8eee1;
+  border-left: 5px solid #16a34a;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark-mode .cart-success-message {
+  background: #1c2b40;
+  color: #e8eef8;
+  border-color: #34445b;
+  border-left: 5px solid #36c783;
+}
+
+.dark-mode .cart-success-content strong {
+  color: #78dfa7;
+}
+
+.dark-mode .cart-success-content p {
+  color: #d5e2f0;
+}
+
+.dark-mode .cart-success-close {
+  color: #b5c3d5;
+}
+
+/* -----------------------------------------------------
+   9. RESPONSIVE IMPROVEMENTS
+----------------------------------------------------- */
+
 @media (max-width: 700px) {
-  .modern-hero {
-    width: 94%;
-    padding: 32px 6%;
-    grid-template-columns: 1fr;
-    gap: 25px;
-    margin: 12px auto;
-  }
-
-  .modern-hero h1 {
-    font-size: 36px;
-  }
-
-  .modern-hero-image {
-    height: 250px;
-  }
-
-  .hero-image-label {
-    left: 10px;
-  }
-
-  .hero-actions {
-    flex-direction: column;
-  }
-
-  .hero-actions a {
-    width: 100%;
-    text-align: center;
-  }
-
-  .health-concerns {
-    padding: 30px 5%;
-  }
-
-  .health-heading {
-    align-items: flex-start;
-  }
-
-  .health-heading h2 {
-    font-size: 21px;
-  }
-
-  .health-category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cart-success-message {
+    top: 80px;
+    right: 10px;
+    width: calc(100% - 20px);
+    padding: 14px;
     gap: 10px;
   }
 
-  .health-category-card {
-    min-height: 110px;
-  }
-}
-  
-
-
-/* =========================================
-   PREMIUM HARAMAYA PHARMACY NAVIGATION BAR
-   Blue and white professional design
-========================================= */
-
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  width: 100%;
-  min-height: 82px;
-  padding: 12px 4%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 22px;
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom: 1px solid #e5edfa;
-  box-shadow: 0 5px 22px rgba(28, 76, 135, 0.08);
-  backdrop-filter: blur(12px);
-}
-
-/* PHARMACY LOGO */
-.navbar .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #142b4d;
-  font-size: 21px;
-  font-weight: 850;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.navbar .brand-icon {
-  width: 43px;
-  height: 43px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #3489f5, #1759b5);
-  color: white;
-  box-shadow: 0 5px 14px rgba(38, 116, 223, 0.25);
-}
-
-/* NAVIGATION LINKS */
-.navbar nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.navbar nav a {
-  padding: 11px 14px;
-  border-radius: 10px;
-  color: #425875;
-  font-size: 14px;
-  font-weight: 650;
-  text-decoration: none;
-  transition: all 0.25s ease;
-}
-
-.navbar nav a:hover {
-  background: #edf5ff;
-  color: #2674df;
-  transform: translateY(-2px);
-}
-
-/* ALL NAVBAR BUTTONS */
-.navbar button {
-  min-height: 40px;
-  padding: 9px 14px;
-  border: 1px solid #e0eafa;
-  border-radius: 10px;
-  background: #f5f9ff;
-  color: #1759b5;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.navbar button:hover {
-  background: #2674df;
-  border-color: #2674df;
-  color: white;
-  transform: translateY(-2px);
-}
-
-/* SHOPPING CART */
-.navbar .cart-button {
-  position: relative;
-  padding: 11px 17px;
-  border: 1px solid #d5e6ff;
-  border-radius: 12px;
-  background: #edf5ff;
-  color: #1c0509;
-  font-weight: 800;
-  box-shadow: 0 3px 10px rgba(38, 116, 223, 0.08);
-}
-
-.navbar .cart-button:hover {
-  background: #2674df;
-  color: white;
-}
-
-/* LOGIN AND REGISTER LINKS */
-.navbar a {
-  transition: all 0.25s ease;
-}
-
-.navbar a[href*="login"],
-.navbar a[href*="register"] {
-  color: #2674df;
-  font-weight: 750;
-}
-
-/* LANGUAGE AND DARK MODE CONTROLS */
-.navbar select {
-  min-height: 40px;
-  padding: 9px 12px;
-  border: 1px solid #dce8f8;
-  border-radius: 10px;
-  outline: none;
-  background: white;
-  color: #244365;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.navbar select:focus {
-  border-color: #2674df;
-  box-shadow: 0 0 0 3px rgba(38, 116, 223, 0.12);
-}
-
-/* MOBILE NAVIGATION */
-@media (max-width: 900px) {
-  .navbar {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    padding: 13px 3%;
-  }
-
-  .navbar nav {
-    order: 3;
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-
-  .navbar nav a {
-    padding: 9px 11px;
+  .cart-success-content strong {
     font-size: 13px;
   }
+
+  .cart-success-content p {
+    font-size: 12px;
+  }
+
+  .admin-order-card {
+    overflow-wrap: anywhere;
+  }
+
+  .medicine-modal {
+    max-height: 88vh;
+  }
+
+  .hero-image-label {
+    max-width: calc(100% - 20px);
+  }
 }
 
-@media (max-width: 500px) {
-  .navbar .brand {
-    font-size: 18px;
+@media (max-width: 380px) {
+  .cart-success-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 19px;
   }
 
-  .navbar .brand-icon {
-    width: 37px;
-    height: 37px;
-  }
-
-  .navbar button {
-    padding: 8px 10px;
-    font-size: 12px;
+  .cart-success-message {
+    padding: 11px;
   }
 
   .navbar nav a {
-    font-size: 12px;
+    padding: 7px;
+    font-size: 11px;
   }
 }
 
+/* -----------------------------------------------------
+   10. REDUCED MOTION ACCESSIBILITY
+----------------------------------------------------- */
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 
-
+  .animate-on-scroll,
+  .animate-on-scroll.animate-visible {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

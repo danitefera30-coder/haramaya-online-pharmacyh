@@ -1,853 +1,750 @@
 
-const router = require('express').Router();
-const db = require('../config/db');
-const { authenticate, allowRoles } = require('../middleware/auth');
-
+const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const db = require('../config/db');
+const { authenticate, allowRoles } = require('../middleware/auth');
 
-// ==========================================
-// PRESCRIPTION UPLOAD CONFIGURATION
-// ==========================================
+const router = express.Router();
 
-const prescriptionDir = path.join(
-  __dirname,
-  '..',
-  'uploads',
-  'prescriptions'
-);
-
-fs.mkdirSync(prescriptionDir, { recursive: true });
+const uploadDir = path.join(__dirname, '..', 'uploads', 'prescriptions');
+fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, prescriptionDir);
-  },
-
+  destination: (_req, _file, cb) => cb(null, uploadDir),
   filename: (_req, file, cb) => {
-    const extensions = {
-      'image/jpeg': '.jpg',
-      'image/png': '.png',
-      'image/webp': '.webp'
-    };
-
-    const extension = extensions[file.mimetype];
-
-    cb(
-      null,
-      `prescription-${Date.now()}-${Math.round(Math.random() * 1000000)}${extension}`
-    );
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `prescription-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
   }
 });
 
 const upload = multer({
   storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024
-  },
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const allowedTypes = [
-      'image/jpeg',
-      'image/png',
-      'image/webp'
-    ];
-
-    if (!allowedTypes.includes(file.mimetype)) {
-      return cb(
-        new Error('Only JPG, PNG and WEBP prescription images are allowed.')
-      );
-    }
-
-    cb(null, true);
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    cb(null, allowed.includes(file.mimetype));
   }
 });
 
-function handlePrescriptionUpload(req, res, next) {
-  upload.single('prescription')(req, res, (err) => {
-    if (err) {
-      return res.status(400).json({
-        message: err.message || 'Prescription upload failed.'
-      });
-    }
+const notify = async (userId, orderId, title, message) => {
+  if (!userId) return;
 
-    next();
-  });
-}
+  await db.execute(
+    `INSERT INTO notifications (user_id, order_id, title, message)
+     VALUES (?, ?, ?, ?)`,
+    [userId, orderId || null, title, message]
+  );
+};
 
-function deleteUploadedFile(file) {
-  if (file) {
-    fs.unlink(file.path, (err) => {
-      if (err && err.code !== 'ENOENT') {
-        console.error('Could not remove uploaded file:', err);
-      }
+const emitAdminOrderNotification = (order) => {
+  const io = router.io;
+  if (io) {
+    io.emit('new-order', {
+      order_id: order.order_id,
+      customer_name: order.customer_name,
+      total_amount: order.total_amount,
+      order_date: order.order_date
     });
   }
-}
+};
 
-// ==========================================
-// CUSTOMER NOTIFICATION HELPER
-// ==========================================
+const parseItems = (items) => {
+  if (typeof items === 'string') items = JSON.parse(items);
 
-async function createNotification(userId, orderId, title, message) {
+  if (!Array.isArray(items) || !items.length) {
+    throw new Error('Your order must contain at least one medicine.');
+  }
+
+  return items.map(item => {
+    const product_id = Number(item.product_id);
+    const quantity = Number(item.quantity);
+
+    if (!Number.isInteger(product_id) || product_id <= 0 ||
+        !Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error('Invalid medicine or quantity.');
+    }
+
+    return { product_id, quantity };
+  });
+};
+
+// PLACE ORDER
+router.post('/', authenticate, upload.single('prescription'), async (req, res) => {
+  const connection = await db.getConnection();
+
   try {
-    await db.execute(
-      `INSERT INTO notifications
-       (user_id, order_id, title, message)
-       VALUES (?, ?, ?, ?)`,
-      [userId, orderId, title, message]
-    );
-  } catch (err) {
-    console.error('Notification creation error:', err);
-  }
-}
+    const {
+      customer_name,
+      phone,
+      delivery_address
+    } = req.body;
 
-// ==========================================
-// CUSTOMER: PLACE AN ORDER
-// ==========================================
-
-router.post(
-  '/',
-  authenticate,
-  handlePrescriptionUpload,
-  async (req, res) => {
-    let connection;
-
-    try {
-      const customerName = (
-        req.body.customer_name ||
-        req.body.customerName ||
-        req.body.full_name ||
-        req.body.name ||
-        ''
-      ).trim();
-
-      const phone = (
-        req.body.phone ||
-        req.body.phone_number ||
-        ''
-      ).trim();
-
-      const deliveryAddress = (
-        req.body.delivery_address ||
-        req.body.deliveryAddress ||
-        req.body.address ||
-        ''
-      ).trim();
-
-      let items = req.body.items || req.body.cart;
-
-      if (typeof items === 'string') {
-        try {
-          items = JSON.parse(items);
-        } catch {
-          deleteUploadedFile(req.file);
-
-          return res.status(400).json({
-            message: 'Invalid order items format.'
-          });
-        }
-      }
-
-      const userId = req.user && req.user.id;
-
-      if (!userId) {
-        deleteUploadedFile(req.file);
-
-        return res.status(401).json({
-          message: 'Please log in before placing an order.'
-        });
-      }
-
-      if (
-        !customerName ||
-        !phone ||
-        !deliveryAddress ||
-        !Array.isArray(items) ||
-        items.length === 0
-      ) {
-        console.log('ORDER BODY:', req.body);
-        console.log('PARSED ITEMS:', items);
-
-        deleteUploadedFile(req.file);
-
-        return res.status(400).json({
-          message: 'Please provide customer details and medicines.',
-          received: {
-            customerName: Boolean(customerName),
-            phone: Boolean(phone),
-            deliveryAddress: Boolean(deliveryAddress),
-            itemsReceived: Array.isArray(items),
-            itemCount: Array.isArray(items) ? items.length : 0
-          }
-        });
-      }
-
-      connection = await db.getConnection();
-      await connection.beginTransaction();
-
-      let totalAmount = 0;
-      let requiresPrescription = false;
-
-      const orderItems = [];
-
-      // VALIDATE MEDICINES AND CHECK STOCK
-
-      for (const item of items) {
-        const productId = Number(
-          item.product_id || item.productId || item.id
-        );
-
-        const quantity = Number(item.quantity);
-
-        if (
-          !Number.isInteger(productId) ||
-          !Number.isInteger(quantity) ||
-          productId <= 0 ||
-          quantity <= 0
-        ) {
-          throw new Error('Invalid medicine or quantity.');
-        }
-
-        const [products] = await connection.execute(
-          `SELECT
-             product_id,
-             price_etb,
-             stock_quantity,
-             requires_prescription
-           FROM products
-           WHERE product_id = ? AND is_active = 1
-           FOR UPDATE`,
-          [productId]
-        );
-
-        if (products.length === 0) {
-          throw new Error(`Medicine ID ${productId} was not found.`);
-        }
-
-        const product = products[0];
-
-        if (Number(product.stock_quantity) < quantity) {
-          throw new Error(
-            `Not enough stock for medicine ID ${productId}.`
-          );
-        }
-
-        if (Number(product.requires_prescription) === 1) {
-          requiresPrescription = true;
-        }
-
-        const price = Number(product.price_etb);
-
-        totalAmount += price * quantity;
-
-        orderItems.push({
-          product_id: productId,
-          quantity,
-          price
-        });
-      }
-
-      // CHECK PRESCRIPTION REQUIREMENT
-
-      if (requiresPrescription && !req.file) {
-        throw new Error(
-          'This order contains prescription-required medicine. Please upload your prescription.'
-        );
-      }
-
-      const prescriptionFile = req.file
-        ? `/uploads/prescriptions/${req.file.filename}`
-        : null;
-
-      const prescriptionStatus = requiresPrescription
-        ? 'Pending'
-        : 'Not Required';
-
-      // CREATE ORDER
-
-      const [orderResult] = await connection.execute(
-        `INSERT INTO orders (
-           user_id,
-           customer_name,
-           phone,
-           delivery_address,
-           total_amount,
-           prescription_file,
-           prescription_status
-         )
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          userId,
-          customerName,
-          phone,
-          deliveryAddress,
-          totalAmount,
-          prescriptionFile,
-          prescriptionStatus
-        ]
-      );
-
-      const orderId = orderResult.insertId;
-
-      // SAVE ORDER ITEMS AND REDUCE STOCK
-
-      for (const item of orderItems) {
-        await connection.execute(
-          `INSERT INTO order_items (
-             order_id,
-             product_id,
-             quantity,
-             unit_price
-           )
-           VALUES (?, ?, ?, ?)`,
-          [
-            orderId,
-            item.product_id,
-            item.quantity,
-            item.price
-          ]
-        );
-
-        await connection.execute(
-          `UPDATE products
-           SET stock_quantity = stock_quantity - ?
-           WHERE product_id = ?`,
-          [item.quantity, item.product_id]
-        );
-      }
-
-      // COMMIT TRANSACTION
-
-      await connection.commit();
-
-      // NOTIFY CUSTOMER
-
-      await createNotification(
-        userId,
-        orderId,
-        'Order placed successfully',
-        `Your order #${orderId} has been received. Current status: Pending.`
-      );
-
-      return res.status(201).json({
-        message: 'Order placed successfully!',
-        order_id: orderId,
-        total_amount: totalAmount,
-        currency: 'ETB',
-        prescription_status: prescriptionStatus
-      });
-
-    } catch (err) {
-      if (connection) {
-        await connection.rollback();
-      }
-
-      deleteUploadedFile(req.file);
-
-      console.error('Place order error:', err);
-
+    if (!customer_name || !phone || !delivery_address) {
       return res.status(400).json({
-        message: err.message || 'Could not place order.'
-      });
-
-    } finally {
-      if (connection) {
-        connection.release();
-      }
-    }
-  }
-);
-
-// ==========================================
-// CUSTOMER: VIEW OWN ORDER HISTORY
-// ==========================================
-
-router.get(
-  '/my-orders',
-  authenticate,
-  async (req, res) => {
-    try {
-      const userId = req.user.id;
-
-      const [orders] = await db.execute(
-        `SELECT
-           order_id,
-           customer_name,
-           phone,
-           delivery_address,
-           total_amount,
-           order_status,
-           order_date,
-           prescription_status,
-           prescription_notes
-         FROM orders
-         WHERE user_id = ?
-         ORDER BY order_date DESC`,
-        [userId]
-      );
-
-      for (const order of orders) {
-        const [items] = await db.execute(
-          `SELECT
-             oi.product_id,
-             p.name,
-             oi.quantity,
-             oi.unit_price
-           FROM order_items oi
-           JOIN products p
-             ON oi.product_id = p.product_id
-           WHERE oi.order_id = ?`,
-          [order.order_id]
-        );
-
-        order.items = items;
-      }
-
-      return res.json(orders);
-
-    } catch (err) {
-      console.error('Customer order history error:', err);
-
-      return res.status(500).json({
-        message: 'Could not load your order history.'
+        message: 'Customer name, phone and delivery address are required.'
       });
     }
-  }
-);
 
-// ==========================================
-// ADMIN / PHARMACIST: VIEW ALL ORDERS
-// ==========================================
+    const items = parseItems(req.body.items);
 
-router.get(
-  '/',
-  authenticate,
-  allowRoles('admin', 'pharmacist'),
-  async (req, res) => {
-    try {
-      const [orders] = await db.execute(
-        `SELECT *
-         FROM orders
-         ORDER BY order_date DESC`
+    await connection.beginTransaction();
+
+    let total = 0;
+    let requiresPrescription = false;
+    const orderItems = [];
+
+    for (const item of items) {
+      const [products] = await connection.execute(
+        `SELECT product_id, name, price_etb, stock_quantity,
+                requires_prescription, dosage_instructions
+         FROM products
+         WHERE product_id = ? AND is_active = 1
+         FOR UPDATE`,
+        [item.product_id]
       );
 
-      for (const order of orders) {
-        const [items] = await db.execute(
-          `SELECT
-             oi.product_id,
-             p.name,
-             oi.quantity,
-             oi.unit_price
-           FROM order_items oi
-           JOIN products p
-             ON oi.product_id = p.product_id
-           WHERE oi.order_id = ?`,
-          [order.order_id]
-        );
+      if (!products.length) throw new Error('A selected medicine is unavailable.');
 
-        order.items = items;
+      const product = products[0];
+
+      if (product.stock_quantity < item.quantity) {
+        throw new Error(`Insufficient stock for ${product.name}.`);
       }
 
-      return res.json(orders);
+      total += Number(product.price_etb) * item.quantity;
 
-    } catch (err) {
-      console.error('Load orders error:', err);
+      if (product.requires_prescription) requiresPrescription = true;
 
-      return res.status(500).json({
-        message: 'Could not load customer orders.'
+      orderItems.push({
+        ...item,
+        unit_price: product.price_etb,
+        dosage_instructions: product.dosage_instructions
       });
     }
-  }
-);
 
-// ==========================================
-// ADMIN / PHARMACIST: UPDATE ORDER STATUS
-// ==========================================
+    const prescriptionStatus = requiresPrescription
+      ? (req.file ? 'Pending Review' : 'Required')
+      : 'Not Required';
 
-router.put(
-  '/:id/status',
-  authenticate,
-  allowRoles('admin', 'pharmacist'),
-  async (req, res) => {
-    try {
-      const orderId = Number(req.params.id);
-      const status = req.body.order_status || req.body.status;
+    const prescriptionFile = req.file
+      ? `/uploads/prescriptions/${req.file.filename}`
+      : null;
 
-      const allowedStatuses = [
-        'Pending',
-        'Confirmed',
-        'Processing',
-        'Delivered',
-        'Cancelled'
-      ];
+    const [orderResult] = await connection.execute(
+      `INSERT INTO orders (
+        user_id, customer_name, phone, delivery_address,
+        total_amount, order_status, prescription_file,
+        prescription_status, is_archived
+      ) VALUES (?, ?, ?, ?, ?, 'Pending', ?, ?, 0)`,
+      [
+        req.user.id,
+        customer_name,
+        phone,
+        delivery_address,
+        total,
+        prescriptionFile,
+        prescriptionStatus
+      ]
+    );
 
-      if (!Number.isInteger(orderId) || orderId <= 0) {
-        return res.status(400).json({
-          message: 'Invalid order ID.'
-        });
-      }
+    const orderId = orderResult.insertId;
 
-      if (!allowedStatuses.includes(status)) {
-        return res.status(400).json({
-          message: 'Invalid order status.'
-        });
-      }
-
-      const [orders] = await db.execute(
-        `SELECT user_id, prescription_status
-         FROM orders
-         WHERE order_id = ?`,
-        [orderId]
-      );
-
-      if (orders.length === 0) {
-        return res.status(404).json({
-          message: 'Order not found.'
-        });
-      }
-
-      const prescriptionStatus = orders[0].prescription_status;
-
-      if (
-        ['Confirmed', 'Processing', 'Delivered'].includes(status) &&
-        !['Approved', 'Not Required'].includes(prescriptionStatus)
-      ) {
-        return res.status(400).json({
-          message: 'This order cannot be processed until its prescription is approved.'
-        });
-      }
-
-      await db.execute(
-        `UPDATE orders
-         SET order_status = ?
-         WHERE order_id = ?`,
-        [status, orderId]
-      );
-
-      await createNotification(
-        orders[0].user_id,
-        orderId,
-        'Order status updated',
-        `Your order #${orderId} status is now ${status}.`
-      );
-
-      return res.json({
-        message: 'Order status updated successfully.',
-        order_id: orderId,
-        order_status: status
-      });
-
-    } catch (err) {
-      console.error('Update order status error:', err);
-
-      return res.status(500).json({
-        message: 'Could not update order status.'
-      });
-    }
-  }
-);
-
-
-// ==========================================
-// ADMIN / PHARMACIST: VIEW PRESCRIPTION
-// ==========================================
-
-router.get(
-  '/:id/prescription',
-  authenticate,
-  allowRoles('admin', 'pharmacist'),
-  async (req, res) => {
-    try {
-      const orderId = Number(req.params.id);
-
-      if (!Number.isInteger(orderId) || orderId <= 0) {
-        return res.status(400).json({
-          message: 'Invalid order ID.'
-        });
-      }
-
-      const [orders] = await db.execute(
-        `SELECT prescription_file
-         FROM orders
-         WHERE order_id = ?`,
-        [orderId]
-      );
-
-      if (
-        orders.length === 0 ||
-        !orders[0].prescription_file
-      ) {
-        return res.status(404).json({
-          message: 'Prescription not found.'
-        });
-      }
-
-      const filename = path.basename(
-        orders[0].prescription_file.replace(/\\/g, '/')
-      );
-
-      const filePath = path.join(
-        prescriptionDir,
-        filename
-      );
-
-      if (!fs.existsSync(filePath)) {
-        return res.status(404).json({
-          message: 'Prescription image file does not exist.'
-        });
-      }
-
-      return res.sendFile(filePath);
-
-    } catch (err) {
-      console.error('View prescription error:', err);
-
-      return res.status(500).json({
-        message: 'Could not open prescription.'
-      });
-    }
-  }
-);
-
-
-// ==========================================
-// ADMIN / PHARMACIST: REVIEW PRESCRIPTION
-// ==========================================
-
-router.put(
-  '/:id/prescription-review',
-  authenticate,
-  allowRoles('admin', 'pharmacist'),
-  async (req, res) => {
-    try {
-      const orderId = Number(req.params.id);
-
-      const {
-        prescription_status,
-        prescription_notes
-      } = req.body;
-
-      if (!Number.isInteger(orderId) || orderId <= 0) {
-        return res.status(400).json({
-          message: 'Invalid order ID.'
-        });
-      }
-
-      if (!['Approved', 'Rejected'].includes(prescription_status)) {
-        return res.status(400).json({
-          message: 'Choose Approved or Rejected.'
-        });
-      }
-
-      const [orders] = await db.execute(
-        `SELECT user_id, prescription_status, prescription_file
-         FROM orders
-         WHERE order_id = ?`,
-        [orderId]
-      );
-
-      if (orders.length === 0) {
-        return res.status(404).json({
-          message: 'Order not found.'
-        });
-      }
-
-      if (
-        !orders[0].prescription_file ||
-        orders[0].prescription_status === 'Not Required'
-      ) {
-        return res.status(400).json({
-          message: 'This order has no prescription to review.'
-        });
-      }
-
-      await db.execute(
-        `UPDATE orders
-         SET prescription_status = ?,
-             prescription_reviewed_by = ?,
-             prescription_reviewed_at = CURRENT_TIMESTAMP,
-             prescription_notes = ?
-         WHERE order_id = ?`,
+    for (const item of orderItems) {
+      await connection.execute(
+        `INSERT INTO order_items (
+          order_id, product_id, quantity, unit_price,
+          dosage_instructions
+        ) VALUES (?, ?, ?, ?, ?)`,
         [
-          prescription_status,
-          req.user.id,
-          prescription_notes || null,
-          orderId
+          orderId,
+          item.product_id,
+          item.quantity,
+          item.unit_price,
+          item.dosage_instructions
         ]
       );
 
-      const prescriptionTitle =
-        prescription_status === 'Approved'
-          ? 'Prescription approved'
-          : 'Prescription rejected';
+      await connection.execute(
+        `UPDATE products
+         SET stock_quantity = stock_quantity - ?
+         WHERE product_id = ?`,
+        [item.quantity, item.product_id]
+      );
+    }
 
-      const prescriptionMessage =
-        prescription_status === 'Approved'
-          ? `Your prescription for order #${orderId} has been approved.`
-          : `Your prescription for order #${orderId} was rejected. Notes: ${prescription_notes || 'Please contact the pharmacy.'}`;
+    await connection.commit();
 
-      await createNotification(
-        orders[0].user_id,
-        orderId,
-        prescriptionTitle,
-        prescriptionMessage
+    await notify(
+      req.user.id,
+      orderId,
+      'Order received',
+      `Your order #${orderId} has been received and is pending confirmation.`
+    );
+
+    emitAdminOrderNotification({
+      order_id: orderId,
+      customer_name,
+      total_amount: total,
+      order_date: new Date()
+    });
+
+    res.status(201).json({
+      message: 'Order placed successfully.',
+      order_id: orderId,
+      total_amount: total,
+      currency: 'ETB',
+      prescription_status: prescriptionStatus
+    });
+
+  } catch (error) {
+    await connection.rollback();
+
+    if (req.file) {
+      fs.unlink(req.file.path, () => {});
+    }
+
+    res.status(400).json({ message: error.message || 'Could not place order.' });
+
+  } finally {
+    connection.release();
+  }
+});
+
+// CUSTOMER ORDER HISTORY
+router.get('/my-orders', authenticate, async (req, res) => {
+  try {
+    const [orders] = await db.execute(
+      `SELECT *
+       FROM orders
+       WHERE user_id = ? AND is_archived = 0
+       ORDER BY order_date DESC`,
+      [req.user.id]
+    );
+
+    for (const order of orders) {
+      const [items] = await db.execute(
+        `SELECT oi.*, p.name, p.image_url
+         FROM order_items oi
+         JOIN products p ON p.product_id = oi.product_id
+         WHERE oi.order_id = ?`,
+        [order.order_id]
       );
 
-      return res.json({
-        message: `Prescription ${prescription_status.toLowerCase()} successfully.`,
-        order_id: orderId,
-        prescription_status
-      });
+      order.items = items;
+    }
 
-    } catch (err) {
-      console.error('Prescription review error:', err);
+    res.json(orders);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not load orders.' });
+  }
+});
 
-      return res.status(500).json({
-        message: 'Could not review prescription.'
+// ADMIN ORDER HISTORY
+router.get('/', authenticate, allowRoles('admin', 'pharmacist'), async (req, res) => {
+  try {
+    const archived = req.query.archived === 'true' ? 1 : 0;
+
+    const [orders] = await db.execute(
+      `SELECT *
+       FROM orders
+       WHERE is_archived = ?
+       ORDER BY order_date DESC`,
+      [archived]
+    );
+
+    for (const order of orders) {
+      const [items] = await db.execute(
+        `SELECT oi.*, p.name, p.image_url
+         FROM order_items oi
+         JOIN products p ON p.product_id = oi.product_id
+         WHERE oi.order_id = ?`,
+        [order.order_id]
+      );
+
+      order.items = items;
+    }
+
+    res.json(orders);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not load orders.' });
+  }
+});
+
+// EDIT PENDING CUSTOMER ORDER
+router.put('/:id/edit', authenticate, async (req, res) => {
+  const connection = await db.getConnection();
+
+  try {
+    const orderId = Number(req.params.id);
+    const items = parseItems(req.body.items);
+
+    await connection.beginTransaction();
+
+    const [orders] = await connection.execute(
+      `SELECT * FROM orders
+       WHERE order_id = ? AND user_id = ?
+       FOR UPDATE`,
+      [orderId, req.user.id]
+    );
+
+    if (!orders.length) throw new Error('Order not found.');
+
+    const order = orders[0];
+
+    if (order.order_status !== 'Pending' || order.is_archived) {
+      throw new Error('Only pending orders can be edited.');
+    }
+
+    const [oldItems] = await connection.execute(
+      'SELECT product_id, quantity FROM order_items WHERE order_id = ?',
+      [orderId]
+    );
+
+    // Restore previous stock.
+    for (const item of oldItems) {
+      await connection.execute(
+        'UPDATE products SET stock_quantity = stock_quantity + ? WHERE product_id = ?',
+        [item.quantity, item.product_id]
+      );
+    }
+
+    await connection.execute('DELETE FROM order_items WHERE order_id = ?', [orderId]);
+
+    let total = 0;
+    let needsPrescription = false;
+
+    for (const item of items) {
+      const [products] = await connection.execute(
+        `SELECT product_id, name, price_etb, stock_quantity,
+                requires_prescription, dosage_instructions
+         FROM products
+         WHERE product_id = ? AND is_active = 1
+         FOR UPDATE`,
+        [item.product_id]
+      );
+
+      if (!products.length) throw new Error('A selected medicine is unavailable.');
+
+      const product = products[0];
+
+      if (product.stock_quantity < item.quantity) {
+        throw new Error(`Insufficient stock for ${product.name}.`);
+      }
+
+      total += Number(product.price_etb) * item.quantity;
+      if (product.requires_prescription) needsPrescription = true;
+
+      await connection.execute(
+        `INSERT INTO order_items (
+          order_id, product_id, quantity, unit_price, dosage_instructions
+        ) VALUES (?, ?, ?, ?, ?)`,
+        [
+          orderId,
+          item.product_id,
+          item.quantity,
+          product.price_etb,
+          product.dosage_instructions
+        ]
+      );
+
+      await connection.execute(
+        'UPDATE products SET stock_quantity = stock_quantity - ? WHERE product_id = ?',
+        [item.quantity, item.product_id]
+      );
+    }
+
+    const prescriptionStatus = needsPrescription
+      ? (order.prescription_file ? order.prescription_status : 'Required')
+      : 'Not Required';
+
+    await connection.execute(
+      `UPDATE orders
+       SET customer_name = ?,
+           phone = ?,
+           delivery_address = ?,
+           total_amount = ?,
+           prescription_status = ?
+       WHERE order_id = ?`,
+      [
+        req.body.customer_name || order.customer_name,
+        req.body.phone || order.phone,
+        req.body.delivery_address || order.delivery_address,
+        total,
+        prescriptionStatus,
+        orderId
+      ]
+    );
+
+    await connection.commit();
+
+    await notify(
+      req.user.id,
+      orderId,
+      'Order updated',
+      `Your pending order #${orderId} has been updated.`
+    );
+
+    res.json({ message: 'Order updated successfully.', total_amount: total });
+
+  } catch (error) {
+    await connection.rollback();
+    res.status(400).json({ message: error.message || 'Could not update order.' });
+  } finally {
+    connection.release();
+  }
+});
+
+// REORDER A PREVIOUS ORDER
+router.post('/:id/reorder', authenticate, async (req, res) => {
+  const connection = await db.getConnection();
+
+  try {
+    const oldOrderId = Number(req.params.id);
+
+    await connection.beginTransaction();
+
+    const [oldOrders] = await connection.execute(
+      `SELECT * FROM orders
+       WHERE order_id = ? AND user_id = ?`,
+      [oldOrderId, req.user.id]
+    );
+
+    if (!oldOrders.length) throw new Error('Previous order not found.');
+
+    const [oldItems] = await connection.execute(
+      'SELECT product_id, quantity FROM order_items WHERE order_id = ?',
+      [oldOrderId]
+    );
+
+    if (!oldItems.length) throw new Error('This order has no items.');
+
+    let total = 0;
+    let needsPrescription = false;
+    const newItems = [];
+
+    for (const item of oldItems) {
+      const [products] = await connection.execute(
+        `SELECT product_id, name, price_etb, stock_quantity,
+                requires_prescription, dosage_instructions
+         FROM products
+         WHERE product_id = ? AND is_active = 1
+         FOR UPDATE`,
+        [item.product_id]
+      );
+
+      if (!products.length) {
+        throw new Error('A medicine from the previous order is no longer available.');
+      }
+
+      const product = products[0];
+
+      if (product.stock_quantity < item.quantity) {
+        throw new Error(`Insufficient stock for ${product.name}.`);
+      }
+
+      total += Number(product.price_etb) * item.quantity;
+      if (product.requires_prescription) needsPrescription = true;
+
+      newItems.push({
+        product_id: product.product_id,
+        quantity: item.quantity,
+        price: product.price_etb,
+        dosage: product.dosage_instructions
       });
     }
+
+    const [result] = await connection.execute(
+      `INSERT INTO orders (
+        user_id, customer_name, phone, delivery_address,
+        total_amount, order_status, prescription_status, is_archived
+      ) VALUES (?, ?, ?, ?, ?, 'Pending', ?, 0)`,
+      [
+        req.user.id,
+        oldOrders[0].customer_name,
+        oldOrders[0].phone,
+        oldOrders[0].delivery_address,
+        total,
+        needsPrescription ? 'Required' : 'Not Required'
+      ]
+    );
+
+    const newOrderId = result.insertId;
+
+    for (const item of newItems) {
+      await connection.execute(
+        `INSERT INTO order_items (
+          order_id, product_id, quantity, unit_price, dosage_instructions
+        ) VALUES (?, ?, ?, ?, ?)`,
+        [newOrderId, item.product_id, item.quantity, item.price, item.dosage]
+      );
+
+      await connection.execute(
+        'UPDATE products SET stock_quantity = stock_quantity - ? WHERE product_id = ?',
+        [item.quantity, item.product_id]
+      );
+    }
+
+    await connection.commit();
+
+    await notify(
+      req.user.id,
+      newOrderId,
+      'Order reordered',
+      `Your previous order has been placed again as order #${newOrderId}.`
+    );
+
+    emitAdminOrderNotification({
+      order_id: newOrderId,
+      customer_name: oldOrders[0].customer_name,
+      total_amount: total,
+      order_date: new Date()
+    });
+
+    res.status(201).json({
+      message: 'Previous order placed again.',
+      order_id: newOrderId,
+      total_amount: total
+    });
+
+  } catch (error) {
+    await connection.rollback();
+    res.status(400).json({ message: error.message || 'Could not reorder.' });
+  } finally {
+    connection.release();
   }
-);
+});
 
-// ==========================================
-// CUSTOMER: VIEW NOTIFICATIONS
-// ==========================================
+// ADMIN ARCHIVE ORDER
+router.patch('/:id/archive', authenticate, allowRoles('admin'), async (req, res) => {
+  try {
+    const [result] = await db.execute(
+      `UPDATE orders
+       SET is_archived = 1,
+           archived_at = NOW(),
+           archived_by = ?
+       WHERE order_id = ? AND is_archived = 0`,
+      [req.user.id, req.params.id]
+    );
 
+    if (!result.affectedRows) {
+      return res.status(404).json({ message: 'Order not found or already archived.' });
+    }
+
+    res.json({ message: 'Order archived successfully.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not archive order.' });
+  }
+});
+
+// ADMIN RESTORE ORDER
+router.patch('/:id/restore', authenticate, allowRoles('admin'), async (req, res) => {
+  try {
+    const [result] = await db.execute(
+      `UPDATE orders
+       SET is_archived = 0,
+           archived_at = NULL,
+           archived_by = NULL
+       WHERE order_id = ? AND is_archived = 1`,
+      [req.params.id]
+    );
+
+    if (!result.affectedRows) {
+      return res.status(404).json({ message: 'Archived order not found.' });
+    }
+
+    res.json({ message: 'Order restored successfully.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not restore order.' });
+  }
+});
+
+// UPDATE ORDER STATUS
+router.put('/:id/status', authenticate, allowRoles('admin', 'pharmacist'), async (req, res) => {
+  try {
+    const { status } = req.body;
+    const allowed = ['Pending', 'Confirmed', 'Processing', 'Delivered', 'Cancelled'];
+
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ message: 'Invalid order status.' });
+    }
+
+    const [orders] = await db.execute(
+      'SELECT * FROM orders WHERE order_id = ? AND is_archived = 0',
+      [req.params.id]
+    );
+
+    if (!orders.length) return res.status(404).json({ message: 'Order not found.' });
+
+    const order = orders[0];
+
+    if (
+      ['Confirmed', 'Processing', 'Delivered'].includes(status) &&
+      ['Required', 'Pending Review', 'Rejected'].includes(order.prescription_status)
+    ) {
+      return res.status(400).json({
+        message: 'Prescription must be approved before processing this order.'
+      });
+    }
+
+    await db.execute(
+      'UPDATE orders SET order_status = ? WHERE order_id = ?',
+      [status, req.params.id]
+    );
+
+    await notify(
+      order.user_id,
+      order.order_id,
+      'Order status updated',
+      `Your order #${order.order_id} is now ${status}.`
+    );
+
+    res.json({ message: 'Order status updated successfully.' });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not update order status.' });
+  }
+});
+
+// GET PRESCRIPTION
+router.get('/:id/prescription', authenticate, allowRoles('admin', 'pharmacist'), async (req, res) => {
+  try {
+    const [orders] = await db.execute(
+      'SELECT prescription_file FROM orders WHERE order_id = ?',
+      [req.params.id]
+    );
+
+    if (!orders.length || !orders[0].prescription_file) {
+      return res.status(404).json({ message: 'Prescription not found.' });
+    }
+
+    const filename = path.basename(orders[0].prescription_file);
+    const filePath = path.join(uploadDir, filename);
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ message: 'Prescription file is missing.' });
+    }
+
+    res.sendFile(filePath);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not load prescription.' });
+  }
+});
+
+// REVIEW PRESCRIPTION
+router.put('/:id/prescription-review', authenticate, allowRoles('admin', 'pharmacist'), async (req, res) => {
+  try {
+    const { status, notes } = req.body;
+    const allowed = ['Approved', 'Rejected'];
+
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ message: 'Invalid prescription review status.' });
+    }
+
+    const [orders] = await db.execute(
+      'SELECT * FROM orders WHERE order_id = ?',
+      [req.params.id]
+    );
+
+    if (!orders.length) return res.status(404).json({ message: 'Order not found.' });
+
+    const order = orders[0];
+
+    await db.execute(
+      `UPDATE orders
+       SET prescription_status = ?,
+           prescription_reviewed_by = ?,
+           prescription_reviewed_at = NOW(),
+           prescription_notes = ?
+       WHERE order_id = ?`,
+      [status, req.user.id, notes || null, req.params.id]
+    );
+
+    await notify(
+      order.user_id,
+      order.order_id,
+      'Prescription reviewed',
+      `Your prescription for order #${order.order_id} was ${status.toLowerCase()}.`
+    );
+
+    res.json({ message: `Prescription ${status.toLowerCase()} successfully.` });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not review prescription.' });
+  }
+});
+
+// CUSTOMER NOTIFICATIONS
 router.get('/notifications', authenticate, async (req, res) => {
   try {
-    const [notifications] = await db.execute(
-      `SELECT
-         notification_id,
-         order_id,
-         title,
-         message,
-         is_read,
-         created_at
-       FROM notifications
+    const [rows] = await db.execute(
+      `SELECT * FROM notifications
        WHERE user_id = ?
        ORDER BY created_at DESC
        LIMIT 100`,
       [req.user.id]
     );
 
-    return res.json(notifications);
-
-  } catch (err) {
-    console.error('Load notifications error:', err);
-
-    return res.status(500).json({
-      message: 'Could not load notifications.'
-    });
+    res.json(rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not load notifications.' });
   }
 });
 
-// ==========================================
-// CUSTOMER: UNREAD NOTIFICATION COUNT
-// ==========================================
+router.get('/notifications/unread-count', authenticate, async (req, res) => {
+  try {
+    const [rows] = await db.execute(
+      'SELECT COUNT(*) AS count FROM notifications WHERE user_id = ? AND is_read = 0',
+      [req.user.id]
+    );
 
-router.get(
-  '/notifications/unread-count',
-  authenticate,
-  async (req, res) => {
-    try {
-      const [rows] = await db.execute(
-        `SELECT COUNT(*) AS unread_count
-         FROM notifications
-         WHERE user_id = ? AND is_read = FALSE`,
-        [req.user.id]
-      );
-
-      return res.json({
-        unread_count: Number(rows[0].unread_count || 0)
-      });
-
-    } catch (err) {
-      console.error('Unread notification count error:', err);
-
-      return res.status(500).json({
-        message: 'Could not load unread notification count.'
-      });
-    }
+    res.json({ count: rows[0].count });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not load notification count.' });
   }
-);
+});
 
-// ==========================================
-// CUSTOMER: MARK ONE NOTIFICATION AS READ
-// ==========================================
+router.patch('/notifications/:notificationId/read', authenticate, async (req, res) => {
+  try {
+    const [result] = await db.execute(
+      `UPDATE notifications SET is_read = 1
+       WHERE notification_id = ? AND user_id = ?`,
+      [req.params.notificationId, req.user.id]
+    );
 
-router.patch(
-  '/notifications/:notificationId/read',
-  authenticate,
-  async (req, res) => {
-    try {
-      const notificationId = Number(req.params.notificationId);
-
-      if (!Number.isInteger(notificationId) || notificationId <= 0) {
-        return res.status(400).json({
-          message: 'Invalid notification ID.'
-        });
-      }
-
-      const [result] = await db.execute(
-        `UPDATE notifications
-         SET is_read = TRUE
-         WHERE notification_id = ? AND user_id = ?`,
-        [notificationId, req.user.id]
-      );
-
-      if (result.affectedRows === 0) {
-        return res.status(404).json({
-          message: 'Notification not found.'
-        });
-      }
-
-      return res.json({
-        message: 'Notification marked as read.'
-      });
-
-    } catch (err) {
-      console.error('Mark notification read error:', err);
-
-      return res.status(500).json({
-        message: 'Could not update notification.'
-      });
+    if (!result.affectedRows) {
+      return res.status(404).json({ message: 'Notification not found.' });
     }
+
+    res.json({ message: 'Notification marked as read.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not update notification.' });
   }
-);
+});
 
-// ==========================================
-// CUSTOMER: MARK ALL NOTIFICATIONS AS READ
-// ==========================================
+router.patch('/notifications/read-all', authenticate, async (req, res) => {
+  try {
+    await db.execute(
+      'UPDATE notifications SET is_read = 1 WHERE user_id = ?',
+      [req.user.id]
+    );
 
-router.patch(
-  '/notifications/read-all',
-  authenticate,
-  async (req, res) => {
-    try {
-      await db.execute(
-        `UPDATE notifications
-         SET is_read = TRUE
-         WHERE user_id = ? AND is_read = FALSE`,
-        [req.user.id]
-      );
-
-      return res.json({
-        message: 'All notifications marked as read.'
-      });
-
-    } catch (err) {
-      console.error('Mark all notifications read error:', err);
-
-      return res.status(500).json({
-        message: 'Could not update notifications.'
-      });
-    }
+    res.json({ message: 'All notifications marked as read.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Could not update notifications.' });
   }
-);
-
-// ==========================================
-// EXPORT ROUTER
-// ==========================================
+});
 
 module.exports = router;

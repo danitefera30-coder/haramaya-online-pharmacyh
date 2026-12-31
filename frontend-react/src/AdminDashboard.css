@@ -1645,3 +1645,1573 @@
   color: #475569;
   background: #e2e8f0;
 }
+
+
+
+
+
+
+
+/*animated features */
+
+/* =====================================================
+   HARAMAYA PHARMACY — PREMIUM ANIMATED DESIGN UPGRADE
+   Paste at the BOTTOM of AdminDashboard.css
+===================================================== */
+
+/* Smooth scrolling */
+.new-admin-main {
+  scroll-behavior: smooth;
+  background:
+    radial-gradient(ellipse at 10% 5%, rgba(19, 168, 158, 0.07), transparent 35%),
+    radial-gradient(ellipse at 90% 90%, rgba(23, 105, 170, 0.07), transparent 35%),
+    #f3f6fb;
+}
+
+/* Animated sidebar */
+.new-admin-sidebar {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    160deg,
+    #123d68,
+    #104c80,
+    #087f78,
+    #0d2c4d
+  );
+  background-size: 300% 300%;
+  animation: sidebarGradient 12s ease infinite;
+  box-shadow: 8px 0 35px rgba(13, 44, 77, 0.12);
+}
+
+@keyframes sidebarGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Sidebar navigation hover */
+.sidebar-menu button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.sidebar-menu button:hover {
+  transform: translateX(5px);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-menu button.active {
+  transform: translateX(3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-menu button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255,255,255,0.17),
+    transparent
+  );
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+}
+
+.sidebar-menu button:hover::before {
+  transform: translateX(120%);
+}
+
+.menu-icon {
+  transition: transform 0.35s ease;
+}
+
+.sidebar-menu button:hover .menu-icon {
+  transform: scale(1.2) rotate(-7deg);
+}
+
+/* Premium topbar */
+.new-admin-topbar {
+  position: relative;
+  backdrop-filter: blur(15px);
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom-color: rgba(220, 230, 240, 0.8);
+}
+
+/* Animated welcome banner */
+.welcome-banner {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    115deg,
+    #1769aa,
+    #087f78,
+    #13a89e,
+    #1769aa
+  );
+  background-size: 300% 300%;
+  animation: bannerGradient 10s ease infinite;
+  box-shadow: 0 15px 40px rgba(23, 105, 170, 0.2);
+}
+
+@keyframes bannerGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Floating wave shapes */
+.welcome-banner::before,
+.welcome-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(255,255,255,0.17);
+  border-radius: 42%;
+  background: rgba(255,255,255,0.06);
+  pointer-events: none;
+}
+
+.welcome-banner::before {
+  right: 10%;
+  top: -170px;
+  animation: waveRotate 16s linear infinite;
+}
+
+.welcome-banner::after {
+  right: -70px;
+  bottom: -190px;
+  animation: waveRotate 20s linear infinite reverse;
+}
+
+@keyframes waveRotate {
+  to { transform: rotate(360deg); }
+}
+
+.banner-illustration {
+  animation: floatingMedicine 4s ease-in-out infinite;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes floatingMedicine {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}
+
+/* Glassmorphism statistics cards */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.85);
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.96),
+    rgba(240,247,255,0.83)
+  );
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(31,58,91,0.07);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -110%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.65),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+  pointer-events: none;
+}
+
+.stat-card:hover::after {
+  left: 150%;
+}
+
+.stat-card:hover {
+  transform: translateY(-8px) perspective(800px) rotateX(3deg);
+  box-shadow: 0 20px 40px rgba(31,58,91,0.14);
+  border-color: rgba(19,168,158,0.35);
+}
+
+.stat-card-icon {
+  transition: transform 0.35s ease;
+}
+
+.stat-card:hover .stat-card-icon {
+  transform: scale(1.13) rotate(-8deg);
+}
+
+/* Glass content cards */
+.content-card,
+.order-card {
+  border: 1px solid rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(31,58,91,0.055);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.content-card:hover,
+.order-card:hover {
+  box-shadow: 0 16px 38px rgba(31,58,91,0.10);
+}
+
+/* Medicine 3D hover */
+.medicine-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ffffff, #f8fbff);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.medicine-card:hover {
+  transform: translateY(-7px) perspective(900px) rotateX(2deg);
+  border-color: rgba(19,168,158,0.45);
+  box-shadow: 0 18px 35px rgba(31,58,91,0.12);
+}
+
+.medicine-card-icon {
+  transition: transform 0.35s ease;
+}
+
+.medicine-card:hover .medicine-card-icon {
+  transform: scale(1.12) rotate(8deg);
+}
+
+/* Glowing buttons */
+.primary-button,
+.refresh-button,
+.new-login-card > button[type="submit"] {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.primary-button {
+  background: linear-gradient(110deg, #1769aa, #087f78);
+  box-shadow: 0 6px 18px rgba(23,105,170,0.2);
+}
+
+.primary-button:hover,
+.new-login-card > button[type="submit"]:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(23,105,170,0.3);
+}
+
+.refresh-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(23,105,170,0.12);
+}
+
+.medicine-card-actions button,
+.secondary-button {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.medicine-card-actions button:hover,
+.secondary-button:hover {
+  transform: translateY(-2px);
+}
+
+/* Page reveal */
+.admin-page-content {
+  animation: premiumPageReveal 0.55s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes premiumPageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Table row hover */
+.admin-table tbody tr {
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.admin-table tbody tr:hover {
+  background: #f0f8ff;
+}
+
+/* Animated status indicators */
+.status-badge {
+  transition: transform 0.25s ease;
+}
+
+.status-badge:hover {
+  transform: scale(1.06);
+}
+
+.status-badge.pending {
+  animation: pendingPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes pendingPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(166,108,19,0); }
+  50% { box-shadow: 0 0 0 4px rgba(166,108,19,0.09); }
+}
+
+/* Inventory expiry indicators */
+.expiry-status {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.expiry-status:hover {
+  transform: translateY(-2px);
+}
+
+.expiry-expired {
+  animation: expiryWarning 1.8s ease-in-out infinite;
+}
+
+@keyframes expiryWarning {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+  50% { box-shadow: 0 0 0 5px rgba(220,38,38,0.10); }
+}
+
+/* Animated forms */
+.form-field input,
+.form-field textarea,
+.medicine-search,
+.order-status-control select {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  transform: translateY(-1px);
+}
+
+/* Profile image */
+.large-profile-avatar {
+  box-shadow: 0 10px 30px rgba(23,105,170,0.12);
+  transition: transform 0.35s ease;
+}
+
+.large-profile-avatar:hover {
+  transform: scale(1.04) rotate(3deg);
+}
+
+/* Settings hover */
+.language-option {
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.language-option:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(23,105,170,0.08);
+}
+
+/* Animated login background */
+.login-decoration {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    #104b7b,
+    #087f78,
+    #1769aa,
+    #13a89e
+  );
+  background-size: 300% 300%;
+  animation: loginGradient 12s ease infinite;
+}
+
+@keyframes loginGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.login-brand .brand-icon {
+  animation: loginIconFloat 4s ease-in-out infinite;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+}
+
+@keyframes loginIconFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.new-login-card {
+  backdrop-filter: blur(15px);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.new-login-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 55px rgba(25,59,91,0.14);
+}
+
+/* Smooth responsive adjustments */
+@media (max-width: 900px) {
+  .stat-card:hover,
+  .medicine-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 650px) {
+  .sidebar-menu button:hover {
+    transform: scale(1.06);
+  }
+
+  .stat-card:hover,
+  .medicine-card:hover,
+  .content-card:hover,
+  .order-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .welcome-banner::before,
+  .welcome-banner::after {
+    opacity: 0.5;
+  }
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .new-admin-sidebar,
+  .welcome-banner,
+  .banner-illustration,
+  .login-decoration,
+  .login-brand .brand-icon,
+  .admin-page-content,
+  .stat-card,
+  .medicine-card,
+  .expiry-expired,
+  .status-badge.pending {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .stat-card:hover,
+  .medicine-card:hover,
+  .content-card:hover,
+  .order-card:hover {
+    transform: none !important;
+  }
+}
+
+
+
+/* =====================================================
+   HARAMAYA PHARMACY
+   PREMIUM ADMIN DASHBOARD FINAL IMPROVEMENTS
+  
+===================================================== */
+
+/* ---------- GLOBAL POLISH ---------- */
+
+.new-admin-layout {
+  color-scheme: light;
+  min-height: 100vh;
+}
+
+.new-admin-main {
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #a9bfd3 transparent;
+}
+
+.new-admin-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.25) transparent;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(19,168,158,.35);
+  outline-offset: 3px;
+}
+
+/* ---------- TOPBAR IMPROVEMENT ---------- */
+
+.new-admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 0 5px;
+  backdrop-filter: blur(16px);
+  background: rgba(243,246,251,.92);
+  box-shadow: 0 5px 18px rgba(31,58,91,.035);
+}
+
+.new-admin-topbar h1 {
+  letter-spacing: -.5px;
+}
+
+.refresh-button {
+  transition: all .25s ease;
+}
+
+.refresh-button:active,
+.primary-button:active,
+.secondary-button:active {
+  transform: scale(.97);
+}
+
+/* ---------- DASHBOARD STATISTICS ---------- */
+
+.stat-card {
+  border-radius: 16px;
+  isolation: isolate;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 0;
+  border-radius: 0 0 5px 5px;
+  background: var(--admin-teal);
+  transition: height .3s ease;
+}
+
+.stat-card:hover::before {
+  height: 100%;
+}
+
+.stat-card h2 {
+  letter-spacing: -.7px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- CONTENT CARDS ---------- */
+
+.content-card {
+  border-radius: 16px;
+}
+
+.section-heading h2,
+.page-intro h2 {
+  letter-spacing: -.35px;
+}
+
+.content-card:hover {
+  border-color: rgba(23,105,170,.16);
+}
+
+/* ---------- TABLE IMPROVEMENTS ---------- */
+
+.table-wrapper {
+  border-radius: 10px;
+  scrollbar-width: thin;
+}
+
+.admin-table {
+  min-width: 650px;
+}
+
+.admin-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  vertical-align: middle;
+}
+
+.admin-table tbody tr {
+  transition: background .2s ease;
+}
+
+.admin-table tbody tr:hover {
+  background: #edf6ff;
+}
+
+/* ---------- FORM IMPROVEMENTS ---------- */
+
+.form-field input,
+.form-field textarea,
+.medicine-search,
+.order-status-control select,
+.new-login-card input {
+  min-width: 0;
+  transition: border-color .25s ease,
+              box-shadow .25s ease,
+              background .25s ease;
+}
+
+.form-field input:hover,
+.form-field textarea:hover,
+.medicine-search:hover,
+.order-status-control select:hover {
+  border-color: #a9c9e4;
+}
+
+.form-field input:focus,
+.form-field textarea:focus,
+.medicine-search:focus,
+.order-status-control select:focus {
+  border-color: var(--admin-teal);
+  box-shadow: 0 0 0 4px rgba(19,168,158,.10);
+}
+
+/* ---------- BUTTON IMPROVEMENTS ---------- */
+
+.primary-button,
+.secondary-button,
+.medicine-card-actions button,
+.sidebar-logout,
+.sidebar-back {
+  transition: all .25s ease;
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.medicine-card-actions button:hover {
+  filter: brightness(1.04);
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.medicine-card-actions button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- ORDER CARDS ---------- */
+
+.order-card {
+  overflow: hidden;
+}
+
+.order-card-heading h3 {
+  overflow-wrap: anywhere;
+}
+
+.ordered-items {
+  border: 1px solid #edf2f7;
+}
+
+.order-status-control select {
+  cursor: pointer;
+}
+
+/* ---------- MEDICINE INVENTORY ---------- */
+
+.medicine-card {
+  border-radius: 15px;
+}
+
+.medicine-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.medicine-card-actions button:focus-visible {
+  outline: 3px solid rgba(23,105,170,.25);
+  outline-offset: 2px;
+}
+
+.expiry-status {
+  line-height: 1.5;
+}
+
+.expiry-expired {
+  border: 1px solid rgba(220,38,38,.15);
+}
+
+.expiry-soon {
+  border: 1px solid rgba(146,64,14,.12);
+}
+
+.expiry-normal {
+  border: 1px solid rgba(22,101,52,.12);
+}
+
+/* ---------- PROFILE ---------- */
+
+.profile-photo-card,
+.profile-details-card {
+  min-width: 0;
+}
+
+.large-profile-avatar {
+  flex-shrink: 0;
+}
+
+.profile-detail-row {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- NOTIFICATION ALERTS ---------- */
+
+.admin-alert {
+  position: relative;
+  animation: adminNotificationIn .35s ease both;
+  box-shadow: 0 8px 22px rgba(31,58,91,.06);
+}
+
+@keyframes adminNotificationIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- EMPTY STATES ---------- */
+
+.empty-state {
+  padding: 30px 15px;
+  border: 1px dashed #dce6ef;
+  border-radius: 12px;
+  background: rgba(255,255,255,.5);
+}
+
+.empty-state span {
+  margin-bottom: 8px;
+}
+
+/* ---------- DARK MODE ---------- */
+
+/* Enable dark mode by adding class="dark-mode"
+   to the new-admin-layout element. */
+
+.new-admin-layout.dark-mode {
+  color-scheme: dark;
+
+  --admin-bg: #101a29;
+  --admin-white: #172438;
+  --admin-text: #e3edf7;
+  --admin-muted: #9aabc0;
+  --admin-border: #29394d;
+  --admin-shadow: 0 8px 28px rgba(0,0,0,.18);
+
+  background: var(--admin-bg);
+  color: var(--admin-text);
+}
+
+.new-admin-layout.dark-mode .new-admin-main {
+  background:
+    radial-gradient(
+      ellipse at 10% 5%,
+      rgba(19,168,158,.07),
+      transparent 35%
+    ),
+    #101a29;
+}
+
+.new-admin-layout.dark-mode .new-admin-topbar {
+  background: rgba(16,26,41,.94);
+  border-bottom-color: #29394d;
+}
+
+.new-admin-layout.dark-mode .new-admin-topbar h1,
+.new-admin-layout.dark-mode .section-heading h2,
+.new-admin-layout.dark-mode .page-intro h2,
+.new-admin-layout.dark-mode .medicine-card h3,
+.new-admin-layout.dark-mode .order-card-heading h3,
+.new-admin-layout.dark-mode .medicine-form-card h3,
+.new-admin-layout.dark-mode .profile-photo-card h3,
+.new-admin-layout.dark-mode .profile-details-card h3,
+.new-admin-layout.dark-mode .settings-heading h3,
+.new-admin-layout.dark-mode .about-cards h3 {
+  color: #e5effa;
+}
+
+.new-admin-layout.dark-mode .new-admin-topbar p,
+.new-admin-layout.dark-mode .section-heading p,
+.new-admin-layout.dark-mode .page-intro p {
+  color: #9aabc0;
+}
+
+.new-admin-layout.dark-mode .content-card,
+.new-admin-layout.dark-mode .order-card,
+.new-admin-layout.dark-mode .stat-card,
+.new-admin-layout.dark-mode .medicine-card {
+  background: #19283b;
+  border-color: #2b3c51;
+  box-shadow: 0 10px 30px rgba(0,0,0,.15);
+}
+
+.new-admin-layout.dark-mode .stat-card {
+  background: linear-gradient(145deg,#1c2d42,#19283b);
+}
+
+.new-admin-layout.dark-mode .stat-card h2,
+.new-admin-layout.dark-mode .order-information strong,
+.new-admin-layout.dark-mode .ordered-items h4,
+.new-admin-layout.dark-mode .profile-detail-row strong,
+.new-admin-layout.dark-mode .settings-information strong {
+  color: #e4edf7;
+}
+
+.new-admin-layout.dark-mode .admin-table th {
+  color: #a6b6c9;
+  background: #203149;
+}
+
+.new-admin-layout.dark-mode .admin-table td {
+  color: #c3d1e0;
+  border-bottom-color: #2b3c51;
+}
+
+.new-admin-layout.dark-mode .admin-table tbody tr:hover {
+  background: #24374e;
+}
+
+.new-admin-layout.dark-mode .ordered-items {
+  background: #203149;
+  border-color: #31445c;
+}
+
+.new-admin-layout.dark-mode .order-information p,
+.new-admin-layout.dark-mode .ordered-items p {
+  color: #aabbd0;
+}
+
+.new-admin-layout.dark-mode .form-field label,
+.new-admin-layout.dark-mode .order-status-control label {
+  color: #bdcddd;
+}
+
+.new-admin-layout.dark-mode .form-field input,
+.new-admin-layout.dark-mode .form-field textarea,
+.new-admin-layout.dark-mode .medicine-search,
+.new-admin-layout.dark-mode .order-status-control select {
+  color: #e5effa;
+  background: #142237;
+  border-color: #354961;
+}
+
+.new-admin-layout.dark-mode input::placeholder,
+.new-admin-layout.dark-mode textarea::placeholder {
+  color: #8294aa;
+}
+
+.new-admin-layout.dark-mode .form-field input:focus,
+.new-admin-layout.dark-mode .form-field textarea:focus,
+.new-admin-layout.dark-mode .medicine-search:focus,
+.new-admin-layout.dark-mode .order-status-control select:focus {
+  border-color: #27b7aa;
+  box-shadow: 0 0 0 4px rgba(19,168,158,.13);
+}
+
+.new-admin-layout.dark-mode .secondary-button {
+  color: #d5e2ef;
+  background: #293b52;
+}
+
+.new-admin-layout.dark-mode .secondary-button:hover {
+  background: #344a64;
+}
+
+.new-admin-layout.dark-mode .refresh-button {
+  color: #d5e2ef;
+  background: #203149;
+  border-color: #354961;
+}
+
+.new-admin-layout.dark-mode .refresh-button:hover {
+  background: #293f59;
+}
+
+.new-admin-layout.dark-mode .language-option {
+  color: #d4e1ef;
+  background: #19283b;
+  border-color: #354961;
+}
+
+.new-admin-layout.dark-mode .language-option.selected {
+  color: #8bd7f5;
+  background: #203b55;
+  border-color: #3798d2;
+}
+
+.new-admin-layout.dark-mode .profile-detail-row,
+.new-admin-layout.dark-mode .settings-information > div {
+  border-bottom-color: #2b3c51;
+}
+
+.new-admin-layout.dark-mode .profile-detail-row span,
+.new-admin-layout.dark-mode .settings-information span {
+  color: #9aabc0;
+}
+
+.new-admin-layout.dark-mode .empty-state {
+  background: #19283b;
+  border-color: #354961;
+  color: #9aabc0;
+}
+
+.new-admin-layout.dark-mode .empty-state p {
+  color: #aabbd0;
+}
+
+/* ---------- DARK MODE LOGIN ---------- */
+
+.new-admin-login.dark-mode {
+  background: #101a29;
+}
+
+.new-admin-login.dark-mode .new-login-card {
+  background: #19283b;
+  border-color: #354961;
+}
+
+.new-admin-login.dark-mode .new-login-card h2 {
+  color: #e5effa;
+}
+
+.new-admin-login.dark-mode .new-login-card > p,
+.new-admin-login.dark-mode .new-login-card label {
+  color: #aabbd0;
+}
+
+.new-admin-login.dark-mode .new-login-card input {
+  color: #e5effa;
+  background: #142237;
+  border-color: #354961;
+}
+
+.new-admin-login.dark-mode .login-back-button {
+  color: #d5e2ef;
+  background: #203149;
+  border-color: #354961;
+}
+
+/* ---------- RESPONSIVE IMPROVEMENTS ---------- */
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  .medicine-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .new-admin-main {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .welcome-banner {
+    gap: 15px;
+  }
+
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .new-admin-layout {
+    min-height: 100vh;
+    height: 100dvh;
+  }
+
+  .new-admin-sidebar {
+    flex-shrink: 0;
+  }
+
+  .new-admin-main {
+    min-width: 0;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .new-admin-topbar {
+    gap: 8px;
+  }
+
+  .new-admin-topbar h1 {
+    font-size: 17px;
+  }
+
+  .welcome-banner {
+    border-radius: 13px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .stat-card {
+    min-width: 0;
+  }
+
+  .content-card {
+    padding: 13px;
+  }
+
+  .form-actions > button {
+    flex: 1;
+  }
+
+  .orders-grid,
+  .medicine-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .medicine-card-actions button {
+    min-height: 39px;
+  }
+
+  .admin-table {
+    min-width: 600px;
+  }
+
+  .new-login-card {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .new-admin-sidebar {
+    width: 55px;
+    min-width: 55px;
+  }
+
+  .new-admin-main {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .stats-grid {
+    gap: 7px;
+  }
+
+  .stat-card {
+    padding: 12px 9px;
+  }
+
+  .stat-card h2 {
+    font-size: 17px;
+  }
+
+  .welcome-banner h2 {
+    font-size: 16px;
+  }
+}
+
+/* ---------- ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .new-admin-sidebar,
+  .welcome-banner,
+  .banner-illustration,
+  .login-decoration,
+  .login-brand .brand-icon,
+  .admin-page-content,
+  .stat-card,
+  .medicine-card,
+  .expiry-expired,
+  .status-badge.pending,
+  .admin-alert {
+    animation: none !important;
+  }
+
+  .new-admin-layout *,
+  .new-admin-login *,
+  .new-admin-layout *::before,
+  .new-admin-layout *::after {
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .stat-card:hover,
+  .medicine-card:hover,
+  .content-card:hover,
+  .order-card:hover {
+    transform: none !important;
+  }
+}
+
+
+/* =====================================================
+   HARAMAYA PHARMACY — PROFESSIONAL ADMIN ENHANCEMENTS
+   Additive overrides: preserves existing page structure.
+===================================================== */
+
+.new-admin-layout {
+  --admin-radius: 16px;
+  --admin-focus: rgba(19,168,158,.2);
+}
+.new-admin-main { padding-left: clamp(18px, 2.2vw, 36px); padding-right: clamp(18px, 2.2vw, 36px); }
+.new-admin-topbar { position: sticky; top: 0; z-index: 50; min-height: 82px; padding: 0 4px; }
+.new-admin-topbar h1 { letter-spacing: -.6px; }
+.topbar-actions { flex-wrap: wrap; }
+.theme-toggle-button, .export-button {
+  min-height: 39px; padding: 0 13px; border: 1px solid #dce6f0; border-radius: 10px;
+  background: #fff; color: #315775; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.theme-toggle-button:hover, .export-button:hover { transform: translateY(-2px); border-color: #9bc8e7; box-shadow: 0 7px 18px rgba(23,105,170,.12); }
+.admin-page-content { padding-bottom: 24px; }
+.welcome-banner { border-radius: 20px; }
+.stat-card, .content-card, .order-card, .medicine-card { border-radius: 16px; }
+.content-card { padding: clamp(17px, 1.7vw, 25px); }
+.admin-table { min-width: 650px; }
+.admin-table th { position: sticky; top: 0; z-index: 1; }
+.admin-table tbody tr:hover { transform: translateX(2px); }
+.order-card { display: flex; flex-direction: column; }
+.order-card .order-status-control { margin-top: auto; padding-top: 15px; }
+.orders-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 18px; padding: 14px 16px; }
+.orders-filter-fields, .orders-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.order-search-input { width: min(420px, 52vw); max-width: none; }
+.order-filter-select { min-height: 42px; padding: 0 12px; border: 1px solid #dce5ee; border-radius: 9px; background: #fff; color: #31465d; font: inherit; font-size: 12px; }
+.filter-result-count { color: #8291a5; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.export-button { color: #087f78; border-color: #bce8df; background: #effcf8; }
+.medicine-card-image { object-fit: contain; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--admin-focus); outline-offset: 2px; }
+.sidebar-menu button:focus-visible { outline-color: rgba(255,255,255,.75); }
+
+/* Complete dark-theme coverage for interactive and secondary surfaces */
+.new-admin-layout.dark-mode .theme-toggle-button,
+.new-admin-layout.dark-mode .export-button,
+.new-admin-layout.dark-mode .order-filter-select { background: #203149; color: #dce9f6; border-color: #354961; }
+.new-admin-layout.dark-mode .orders-toolbar { background: #19283b; border-color: #2b3c51; }
+.new-admin-layout.dark-mode .filter-result-count { color: #9aabc0; }
+.new-admin-layout.dark-mode .admin-alert { box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+.new-admin-layout.dark-mode .medicine-card > p,
+.new-admin-layout.dark-mode .medicine-details span,
+.new-admin-layout.dark-mode .profile-photo-hint,
+.new-admin-layout.dark-mode .about-cards p { color: #a9b9cc; }
+.new-admin-layout.dark-mode .medicine-card-actions { border-top-color: #2b3c51; }
+.new-admin-layout.dark-mode .medicine-card-actions button { background: #203b55; color: #a9d8f5; }
+.new-admin-layout.dark-mode .medicine-card-actions .delete-button { background: #482a35; color: #ffb8c0; }
+.new-admin-layout.dark-mode .page-count { background: #203b55; color: #a9d8f5; }
+.new-admin-layout.dark-mode .status-badge { background: #293b52; color: #d0dceb; }
+.new-admin-layout.dark-mode .status-badge.pending { background: #4a3a20; color: #ffd58a; }
+.new-admin-layout.dark-mode .status-badge.confirmed { background: #203b55; color: #a9d8f5; }
+.new-admin-layout.dark-mode .status-badge.processing { background: #392d53; color: #d4baff; }
+.new-admin-layout.dark-mode .status-badge.delivered { background: #173f36; color: #9be6c4; }
+.new-admin-layout.dark-mode .status-badge.cancelled { background: #4a2932; color: #ffb5bd; }
+.new-admin-layout.dark-mode .expiry-expired { background: #4a2932; color: #ffb5bd; }
+.new-admin-layout.dark-mode .expiry-soon { background: #4a3a20; color: #ffd58a; }
+.new-admin-layout.dark-mode .expiry-normal { background: #173f36; color: #9be6c4; }
+.new-admin-layout.dark-mode .expiry-unknown { background: #293b52; color: #c5d2e0; }
+.new-admin-layout.dark-mode .ordered-items { color: #d2deeb; }
+.new-admin-layout.dark-mode .order-filter-select:focus { border-color: #27b7aa; }
+.new-admin-layout.dark-mode .new-admin-topbar { backdrop-filter: blur(16px); }
+
+@media (max-width: 850px) {
+  .orders-toolbar { align-items: stretch; flex-direction: column; }
+  .orders-filter-fields, .orders-toolbar-actions { width: 100%; }
+  .order-search-input { width: 100%; flex: 1 1 100%; }
+  .order-filter-select { flex: 1; }
+  .orders-toolbar-actions { justify-content: space-between; }
+}
+@media (max-width: 650px) {
+  .new-admin-topbar { position: relative; align-items: flex-start; padding: 14px 0; }
+  .topbar-actions { justify-content: flex-end; }
+  .theme-toggle-button { min-height: 34px; padding: 0 8px; font-size: 10px; }
+  .orders-grid { gap: 12px; }
+  .order-card { padding: 15px; }
+  .admin-table { min-width: 560px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-admin-layout *, .new-admin-layout *::before, .new-admin-layout *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* =====================================================
+   HARAMAYA PHARMACY — PROFESSIONAL DASHBOARD FINISH
+   Additive visual layer for the existing AdminDashboard.jsx.
+   Keeps all existing JSX, actions, API calls and page sections.
+===================================================== */
+
+.new-admin-layout {
+  --admin-primary: #1769c2;
+  --admin-primary-dark: #1057a5;
+  --admin-teal: #159c91;
+  --admin-bg: #f4f8fd;
+  --admin-text: #203b5b;
+  --admin-muted: #7588a0;
+  --admin-border: #e3ebf4;
+  --admin-shadow: 0 8px 26px rgba(27, 65, 105, .055);
+  background: var(--admin-bg);
+}
+
+.new-admin-main {
+  min-width: 0;
+  padding-left: clamp(16px, 2.1vw, 34px);
+  padding-right: clamp(16px, 2.1vw, 34px);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(41, 133, 210, .055), transparent 34%),
+    radial-gradient(ellipse at 95% 80%, rgba(21, 156, 145, .045), transparent 32%),
+    var(--admin-bg);
+}
+
+.new-admin-sidebar {
+  background: linear-gradient(180deg, #123d68 0%, #104c80 58%, #0d3458 100%);
+  box-shadow: 7px 0 28px rgba(13, 44, 77, .10);
+}
+
+.sidebar-menu button {
+  min-height: 46px;
+  border: 1px solid transparent;
+  transition: transform .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+
+.sidebar-menu button:hover {
+  transform: translateX(3px);
+  border-color: rgba(255,255,255,.09);
+  background: rgba(255,255,255,.12);
+}
+
+.sidebar-menu button.active {
+  color: #145fa9;
+  background: #f7fbff;
+  box-shadow: 0 7px 18px rgba(0,0,0,.13);
+}
+
+.new-admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 82px;
+  padding: 0 4px;
+  background: rgba(244,248,253,.88);
+  border-bottom-color: rgba(220,231,242,.9);
+  backdrop-filter: blur(16px);
+}
+
+.new-admin-topbar h1 { color: #163657; letter-spacing: -.55px; }
+.topbar-actions { flex-wrap: wrap; }
+
+.theme-toggle-button,
+.export-button {
+  min-height: 39px;
+  padding: 0 13px;
+  border: 1px solid #dce7f1;
+  border-radius: 10px;
+  background: #fff;
+  color: #315775;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.theme-toggle-button:hover,
+.export-button:hover {
+  transform: translateY(-2px);
+  border-color: #9bc8e7;
+  box-shadow: 0 7px 18px rgba(23,105,170,.12);
+}
+
+.admin-page-content { max-width: 1650px; padding-bottom: 28px; }
+.welcome-banner {
+  min-height: 168px;
+  border: 1px solid #d9eafa;
+  border-radius: 18px;
+  color: #163657;
+  background: linear-gradient(112deg, #f6fbff 0%, #eaf5ff 58%, #e0f3f8 100%);
+  box-shadow: 0 10px 28px rgba(35,105,160,.07);
+}
+.welcome-banner h2 { color: #14365d; font-size: clamp(22px, 2vw, 29px); letter-spacing: -.65px; }
+.welcome-banner p { color: #5d7893; line-height: 1.65; }
+.banner-label { color: #3479a8; }
+.banner-illustration {
+  width: 112px;
+  height: 112px;
+  border: 1px solid rgba(255,255,255,.85);
+  color: #fff;
+  background: linear-gradient(145deg, #35a8d5, #1769bd);
+  box-shadow: 0 15px 32px rgba(23,105,170,.20);
+}
+
+.stats-grid { gap: 13px; margin: 18px 0; }
+.stat-card,
+.content-card,
+.order-card,
+.medicine-card {
+  border: 1px solid var(--admin-border);
+  border-radius: 15px;
+  background: rgba(255,255,255,.96);
+  box-shadow: var(--admin-shadow);
+}
+.stat-card {
+  min-height: 145px;
+  padding: 17px;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: #cbdff1;
+  box-shadow: 0 14px 28px rgba(31,58,91,.10);
+}
+.stat-card h2 { color: #1b3a5b; font-size: clamp(20px, 1.8vw, 25px); }
+.stat-card p { color: #71859b; }
+.stat-card-icon { border-radius: 12px; }
+
+.content-card { padding: clamp(16px, 1.7vw, 24px); margin-bottom: 18px; }
+.section-heading h2,
+.page-intro h2 { color: #1d3b5a; letter-spacing: -.25px; }
+.section-heading p,
+.page-intro p { color: #7c8fa4; line-height: 1.55; }
+
+.admin-table { min-width: 650px; }
+.admin-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: #6e8299;
+  background: #f3f7fc;
+  border-bottom: 1px solid #e5edf5;
+}
+.admin-table td { border-bottom-color: #edf2f7; }
+.admin-table tbody tr { transition: background .18s ease; }
+.admin-table tbody tr:hover { background: #f2f8ff; }
+
+.medicine-card,
+.order-card { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.medicine-card:hover,
+.order-card:hover {
+  transform: translateY(-3px);
+  border-color: #cbdff1;
+  box-shadow: 0 13px 28px rgba(31,58,91,.09);
+}
+.medicine-card h3,
+.order-card-heading h3 { color: #1f3d5c; }
+.medicine-card-actions { gap: 8px; }
+.medicine-card-actions button,
+.primary-button,
+.secondary-button { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.medicine-card-actions button:hover,
+.primary-button:hover,
+.secondary-button:hover { transform: translateY(-2px); }
+.primary-button {
+  background: linear-gradient(110deg, #1769c2, #087f88);
+  box-shadow: 0 5px 14px rgba(23,105,194,.16);
+}
+.primary-button:hover { box-shadow: 0 8px 20px rgba(23,105,194,.22); }
+
+.orders-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+}
+.orders-filter-fields,
+.orders-toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.order-search-input { width: min(420px, 52vw); max-width: none; }
+.order-filter-select {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dce5ee;
+  border-radius: 9px;
+  background: #fff;
+  color: #31465d;
+  font: inherit;
+  font-size: 12px;
+}
+.filter-result-count { color: #8291a5; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.export-button { color: #087f78; border-color: #bce8df; background: #effcf8; }
+.medicine-card-image { object-fit: contain; }
+
+.form-field input,
+.form-field textarea,
+.medicine-search,
+.order-status-control select,
+.new-login-card input {
+  border-color: #dce6ef;
+  border-radius: 9px;
+}
+.form-field input:focus,
+.form-field textarea:focus,
+.medicine-search:focus,
+.order-status-control select:focus,
+.new-login-card input:focus {
+  border-color: #3990ca;
+  box-shadow: 0 0 0 3px rgba(55,145,210,.12);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(19,168,158,.22);
+  outline-offset: 2px;
+}
+.sidebar-menu button:focus-visible { outline-color: rgba(255,255,255,.78); }
+
+/* Dark theme: cover the secondary surfaces as well as the main cards. */
+.new-admin-layout.dark-mode {
+  --admin-bg: #101c2c;
+  --admin-text: #e1eaf5;
+  --admin-muted: #9aabc0;
+  --admin-border: #2b3c51;
+  --admin-shadow: 0 9px 26px rgba(0,0,0,.18);
+  background: #101c2c;
+}
+.new-admin-layout.dark-mode .new-admin-main {
+  background: radial-gradient(ellipse at 8% 0%, rgba(41,133,210,.08), transparent 34%), #101c2c;
+}
+.new-admin-layout.dark-mode .new-admin-topbar { background: rgba(16,28,44,.9); border-bottom-color: #2b3c51; }
+.new-admin-layout.dark-mode .new-admin-topbar h1,
+.new-admin-layout.dark-mode .stat-card h2,
+.new-admin-layout.dark-mode .section-heading h2,
+.new-admin-layout.dark-mode .page-intro h2,
+.new-admin-layout.dark-mode .medicine-card h3,
+.new-admin-layout.dark-mode .order-card-heading h3,
+.new-admin-layout.dark-mode .content-card h3 { color: #e4edf7; }
+.new-admin-layout.dark-mode .new-admin-topbar p,
+.new-admin-layout.dark-mode .section-heading p,
+.new-admin-layout.dark-mode .page-intro p,
+.new-admin-layout.dark-mode .stat-card p,
+.new-admin-layout.dark-mode .stat-card > span { color: #9aabc0; }
+.new-admin-layout.dark-mode .welcome-banner {
+  border-color: #294a68;
+  background: linear-gradient(112deg, #1a3048, #1c3b56 58%, #16454d);
+}
+.new-admin-layout.dark-mode .welcome-banner h2 { color: #f0f6fc; }
+.new-admin-layout.dark-mode .welcome-banner p { color: #b7c9dc; }
+.new-admin-layout.dark-mode .banner-label { color: #8ed7df; }
+.new-admin-layout.dark-mode .stat-card,
+.new-admin-layout.dark-mode .content-card,
+.new-admin-layout.dark-mode .order-card,
+.new-admin-layout.dark-mode .medicine-card,
+.new-admin-layout.dark-mode .dashboard-widget { background: #19283b; border-color: #2b3c51; }
+.new-admin-layout.dark-mode .admin-table th { color: #a9b9cc; background: #203149; border-bottom-color: #354961; }
+.new-admin-layout.dark-mode .admin-table td { color: #c3d0df; border-bottom-color: #2b3c51; }
+.new-admin-layout.dark-mode .admin-table tbody tr:hover { background: #203149; }
+.new-admin-layout.dark-mode .ordered-items { background: #203149; color: #d2deeb; }
+.new-admin-layout.dark-mode .form-field label,
+.new-admin-layout.dark-mode .order-status-control label,
+.new-admin-layout.dark-mode .prescription-option { color: #b7c7d8; }
+.new-admin-layout.dark-mode .form-field input,
+.new-admin-layout.dark-mode .form-field textarea,
+.new-admin-layout.dark-mode .medicine-search,
+.new-admin-layout.dark-mode .order-status-control select,
+.new-admin-layout.dark-mode .new-login-card input,
+.new-admin-layout.dark-mode .order-filter-select {
+  color: #e2ebf5;
+  background: #203149;
+  border-color: #3a5069;
+}
+.new-admin-layout.dark-mode .form-field input::placeholder,
+.new-admin-layout.dark-mode .form-field textarea::placeholder,
+.new-admin-layout.dark-mode .medicine-search::placeholder { color: #8296ad; }
+.new-admin-layout.dark-mode .theme-toggle-button,
+.new-admin-layout.dark-mode .export-button { background: #203149; color: #dce9f6; border-color: #354961; }
+.new-admin-layout.dark-mode .orders-toolbar { background: #19283b; border-color: #2b3c51; }
+.new-admin-layout.dark-mode .filter-result-count { color: #9aabc0; }
+.new-admin-layout.dark-mode .medicine-card > p,
+.new-admin-layout.dark-mode .medicine-details span,
+.new-admin-layout.dark-mode .profile-photo-hint,
+.new-admin-layout.dark-mode .about-cards p { color: #a9b9cc; }
+.new-admin-layout.dark-mode .medicine-card-actions { border-top-color: #2b3c51; }
+.new-admin-layout.dark-mode .medicine-card-actions button { background: #203b55; color: #a9d8f5; }
+.new-admin-layout.dark-mode .medicine-card-actions .delete-button { background: #482a35; color: #ffb8c0; }
+.new-admin-layout.dark-mode .page-count { background: #203b55; color: #a9d8f5; }
+.new-admin-layout.dark-mode .status-badge { background: #293b52; color: #d0dceb; }
+.new-admin-layout.dark-mode .status-badge.pending { background: #4a3a20; color: #ffd58a; }
+.new-admin-layout.dark-mode .status-badge.confirmed { background: #203b55; color: #a9d8f5; }
+.new-admin-layout.dark-mode .status-badge.processing { background: #392d53; color: #d4baff; }
+.new-admin-layout.dark-mode .status-badge.delivered { background: #173f36; color: #9be6c4; }
+.new-admin-layout.dark-mode .status-badge.cancelled { background: #4a2932; color: #ffb5bd; }
+.new-admin-layout.dark-mode .expiry-expired { background: #4a2932; color: #ffb5bd; }
+.new-admin-layout.dark-mode .expiry-soon { background: #4a3a20; color: #ffd58a; }
+.new-admin-layout.dark-mode .expiry-normal { background: #173f36; color: #9be6c4; }
+.new-admin-layout.dark-mode .expiry-unknown { background: #293b52; color: #c5d2e0; }
+
+@media (max-width: 1000px) {
+  .stats-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .medicine-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 850px) {
+  .orders-toolbar { align-items: stretch; flex-direction: column; }
+  .orders-filter-fields,
+  .orders-toolbar-actions { width: 100%; }
+  .order-search-input { width: 100%; flex: 1 1 100%; }
+  .order-filter-select { flex: 1; }
+  .orders-toolbar-actions { justify-content: space-between; }
+}
+@media (max-width: 650px) {
+  .new-admin-topbar { position: relative; align-items: flex-start; padding: 13px 0; }
+  .topbar-actions { justify-content: flex-end; }
+  .theme-toggle-button { min-height: 34px; padding: 0 8px; font-size: 10px; }
+  .welcome-banner { min-height: 125px; padding: 18px; }
+  .welcome-banner h2 { font-size: 19px; }
+  .banner-illustration { width: 65px; height: 65px; font-size: 35px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+  .stat-card { min-height: 130px; padding: 13px 11px; }
+  .stat-card h2 { font-size: 19px; }
+  .content-card { padding: 15px; }
+  .orders-grid { gap: 12px; }
+  .order-card { padding: 15px; }
+  .admin-table { min-width: 560px; }
+}
+@media (max-width: 380px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .topbar-avatar { display: none; }
+  .welcome-banner { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-admin-layout *,
+  .new-admin-layout *::before,
+  .new-admin-layout *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .stat-card:hover,
+  .medicine-card:hover,
+  .content-card:hover,
+  .order-card:hover { transform: none !important; }
+}

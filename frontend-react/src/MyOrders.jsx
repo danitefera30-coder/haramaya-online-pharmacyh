@@ -1,228 +1,201 @@
-
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import './MyOrders.css';
 
 const API_URL = 'http://localhost:3000/api';
 
+function formatDate(value) {
+  if (!value) return 'Date unavailable';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleString();
+}
+
+function money(value) {
+  const amount = Number(value || 0);
+  return `ETB ${amount.toFixed(2)}`;
+}
+
+function statusClass(value) {
+  return String(value || 'pending').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
 function MyOrders({ token, onBack }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [expandedOrder, setExpandedOrder] = useState(null);
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      if (!token) {
-        setError('Please log in to view your orders.');
-        setLoading(false);
-        return;
+  const fetchOrders = useCallback(async (showLoader = true) => {
+    if (!token) {
+      setOrders([]);
+      setError('Please log in to view your orders.');
+      setLoading(false);
+      return;
+    }
+
+    if (showLoader) setLoading(true);
+    else setRefreshing(true);
+    setError('');
+
+    try {
+      const response = await fetch(`${API_URL}/orders/my-orders`, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.message || result.error || 'Unable to load your orders.');
       }
 
-      try {
-        const response = await fetch(`${API_URL}/orders/my-orders`, {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || 'Could not load your orders.');
-        }
-
-        setOrders(Array.isArray(data) ? data : []);
-      } catch (err) {
-        setError(err.message || 'Something went wrong.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOrders();
+      const list = Array.isArray(result)
+        ? result
+        : Array.isArray(result.orders)
+          ? result.orders
+          : Array.isArray(result.data)
+            ? result.data
+            : [];
+      setOrders(list);
+    } catch (err) {
+      setError(err.message || 'A network error occurred. Check that the backend is running.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, [token]);
 
-  const formatDate = (date) => {
-    if (!date) return 'Date unavailable';
-    return new Date(date).toLocaleString();
-  };
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
 
-  const getStatusClass = (status) =>
-    String(status || 'Pending').toLowerCase().replace(/\s+/g, '-');
-
-  const trackingSteps = ['Pending', 'Confirmed', 'Processing', 'Delivered'];
-
-  const getTrackingIndex = (status) => {
-    if (status === 'Cancelled') return -1;
-    return trackingSteps.indexOf(status || 'Pending');
+  const getOrderId = (order) => order.order_id ?? order.id;
+  const getItems = (order) => {
+    if (Array.isArray(order.items)) return order.items;
+    if (Array.isArray(order.order_items)) return order.order_items;
+    return [];
   };
 
   return (
     <main className="my-orders-page">
-      <div className="my-orders-container">
-
-        <div className="my-orders-heading">
-          <div>
-            <p className="orders-eyebrow">CUSTOMER ACCOUNT</p>
-            <h1>My Orders</h1>
-            <p>View your purchases and track your medicine deliveries.</p>
-          </div>
-
-          {onBack && (
-            <button className="orders-back-btn" onClick={onBack}>
-              ← Back to Shop
-            </button>
+      <div className="my-orders-header">
+        <div>
+          <h1>My Orders</h1>
+          <p>View your pharmacy orders and track their progress.</p>
+        </div>
+        <div className="my-orders-actions">
+          <button type="button" onClick={() => fetchOrders(false)} disabled={loading || refreshing}>
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </button>
+          {typeof onBack === 'function' && (
+            <button type="button" onClick={onBack}>Back to Shop</button>
           )}
         </div>
-
-        {loading && (
-          <div className="orders-message">Loading your orders...</div>
-        )}
-
-        {!loading && error && (
-          <div className="orders-error">{error}</div>
-        )}
-
-        {!loading && !error && orders.length === 0 && (
-          <div className="orders-empty">
-            <div className="orders-empty-icon">📦</div>
-            <h2>No orders yet</h2>
-            <p>Your medicine orders will appear here after checkout.</p>
-          </div>
-        )}
-
-        {!loading && !error && orders.length > 0 && (
-          <div className="orders-list">
-            {orders.map((order) => {
-              const status = order.order_status || 'Pending';
-              const prescriptionStatus =
-                order.prescription_status || 'Not Required';
-              const trackingIndex = getTrackingIndex(status);
-
-              return (
-                <article
-                  className="customer-order-card"
-                  key={order.order_id}
-                >
-                  <div className="customer-order-header">
-                    <div>
-                      <span className="order-number">
-                        Order #{order.order_id}
-                      </span>
-                      <p className="order-date">
-                        {formatDate(order.order_date)}
-                      </p>
-                    </div>
-
-                    <span className={`order-status ${getStatusClass(status)}`}>
-                      {status}
-                    </span>
-                  </div>
-
-                  <div className="customer-order-details">
-                    <p><strong>Customer:</strong> {order.customer_name}</p>
-                    <p><strong>Phone:</strong> {order.phone}</p>
-                    <p><strong>Delivery address:</strong> {order.delivery_address}</p>
-                  </div>
-
-                  <div className="customer-prescription">
-                    <h3>Prescription Review</h3>
-                    <p>
-                      <strong>Status:</strong>{' '}
-                      <span className={`order-status ${getStatusClass(prescriptionStatus)}`}>
-                        {prescriptionStatus}
-                      </span>
-                    </p>
-
-                    {order.prescription_notes && (
-                      <p>
-                        <strong>Admin notes:</strong> {order.prescription_notes}
-                      </p>
-                    )}
-
-                    {prescriptionStatus === 'Pending' && (
-                      <p>Your prescription is waiting for admin review.</p>
-                    )}
-
-                    {prescriptionStatus === 'Approved' && (
-                      <p>Your prescription has been approved.</p>
-                    )}
-
-                    {prescriptionStatus === 'Rejected' && (
-                      <p>Please check the admin notes and contact the pharmacy if necessary.</p>
-                    )}
-
-                    {prescriptionStatus === 'Not Required' && (
-                      <p>No prescription is required for this order.</p>
-                    )}
-                  </div>
-
-                  <h3 className="ordered-items-title">
-                    Ordered Medicines
-                  </h3>
-
-                  <div className="ordered-items-list">
-                    {(order.items || []).map((item, index) => (
-                      <div
-                        className="ordered-item"
-                        key={`${order.order_id}-${item.product_id || index}-${index}`}
-                      >
-                        <div>
-                          <strong>{item.name}</strong>
-                          <p>Quantity: {item.quantity}</p>
-                        </div>
-
-                        <span>
-                          ETB {(
-                            Number(item.unit_price || item.price_etb || 0) *
-                            Number(item.quantity || 0)
-                          ).toFixed(2)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="customer-order-total">
-                    <span>Total Amount</span>
-                    <strong>
-                      ETB {Number(order.total_amount || 0).toFixed(2)}
-                    </strong>
-                  </div>
-
-                  <div className="order-tracking">
-                    <strong>Order Tracking</strong>
-
-                    {status === 'Cancelled' ? (
-                      <p>This order has been cancelled.</p>
-                    ) : (
-                      <>
-                        <div className="tracking-steps">
-                          {trackingSteps.map((step, index) => (
-                            <div
-                              className={`tracking-step ${
-                                index <= trackingIndex ? 'completed' : ''
-                              }`}
-                              key={step}
-                            >
-                              <span className="tracking-dot">
-                                {index < trackingIndex ? '✓' : index + 1}
-                              </span>
-                              <span>{step}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <p>
-                          Your order is currently {status}.
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
       </div>
+
+      {error && (
+        <div className="my-orders-message my-orders-error" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={() => fetchOrders()}>Try again</button>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="my-orders-empty" aria-live="polite">Loading your orders...</div>
+      ) : !error && orders.length === 0 ? (
+        <div className="my-orders-empty">
+          <h2>No orders yet</h2>
+          <p>Your orders will appear here after you complete checkout.</p>
+          {typeof onBack === 'function' && (
+            <button type="button" onClick={onBack}>Browse Medicines</button>
+          )}
+        </div>
+      ) : (
+        <section className="my-orders-list" aria-label="Your orders">
+          {orders.map((order, index) => {
+            const orderId = getOrderId(order) ?? index;
+            const items = getItems(order);
+            const status = order.order_status || order.status || 'Pending';
+            const isExpanded = expandedOrder === orderId;
+
+            return (
+              <article className="my-order-card" key={orderId}>
+                <div className="my-order-top">
+                  <div>
+                    <h2>Order #{orderId}</h2>
+                    <p>{formatDate(order.order_date || order.created_at)}</p>
+                  </div>
+                  <span className={`my-order-status status-${statusClass(status)}`}>{status}</span>
+                </div>
+
+                <div className="my-order-summary">
+                  <div>
+                    <span className="my-order-label">Total amount</span>
+                    <strong>{money(order.total_amount ?? order.total_amount_etb)}</strong>
+                  </div>
+                  <div>
+                    <span className="my-order-label">Items</span>
+                    <strong>{items.length || order.item_count || 0}</strong>
+                  </div>
+                  <div>
+                    <span className="my-order-label">Prescription</span>
+                    <strong>{order.prescription_status || 'Not specified'}</strong>
+                  </div>
+                </div>
+
+                <div className="my-order-delivery">
+                  <strong>Delivery address:</strong>{' '}
+                  {order.delivery_address || 'Not provided'}
+                </div>
+
+                {order.prescription_notes && (
+                  <p className="my-order-notes"><strong>Pharmacy note:</strong> {order.prescription_notes}</p>
+                )}
+
+                <button
+                  type="button"
+                  className="my-order-details-button"
+                  onClick={() => setExpandedOrder(isExpanded ? null : orderId)}
+                  aria-expanded={isExpanded}
+                >
+                  {isExpanded ? 'Hide order details' : 'View order details'}
+                </button>
+
+                {isExpanded && (
+                  <div className="my-order-details">
+                    <h3>Ordered medicines</h3>
+                    {items.length > 0 ? (
+                      <div className="my-order-items">
+                        {items.map((item, itemIndex) => (
+                          <div className="my-order-item" key={item.order_item_id || item.product_id || itemIndex}>
+                            <div>
+                              <strong>{item.name || item.product_name || `Medicine ${item.product_id || ''}`}</strong>
+                              {item.dosage_instructions && <p>{item.dosage_instructions}</p>}
+                            </div>
+                            <span>Qty: {item.quantity || 1}</span>
+                            <strong>{money((item.unit_price ?? item.price_etb ?? 0) * (item.quantity || 1))}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p>Item details are not available for this order.</p>
+                    )}
+                    <div className="my-order-customer-details">
+                      <p><strong>Customer:</strong> {order.customer_name || '—'}</p>
+                      <p><strong>Phone:</strong> {order.phone || '—'}</p>
+                      <p><strong>Last updated:</strong> {formatDate(order.updated_at || order.order_date)}</p>
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </section>
+      )}
     </main>
   );
 }

@@ -1,0 +1,497 @@
+
+/* ======================================
+   HARAMAYA ONLINE PHARMACY HEADER
+====================================== */
+
+.pharmacy-page {
+  width: 100%;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #17334b;
+}
+
+/* NAVBAR */
+
+.pharmacy-navbar {
+  min-height: 82px;
+  width: 100%;
+  padding: 12px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 5px 25px rgba(13, 56, 70, 0.09);
+  position: relative;
+  z-index: 20;
+}
+
+.pharmacy-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #087f78;
+  text-decoration: none;
+}
+
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #087f78, #12b5a5);
+  border-radius: 15px;
+  color: white;
+  font-size: 31px;
+  font-weight: 800;
+  box-shadow: 0 5px 15px rgba(8, 127, 120, 0.2);
+}
+
+.pharmacy-brand strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.pharmacy-brand small {
+  display: block;
+  color: #78909c;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2.1px;
+  margin-top: 3px;
+}
+
+/* NAV LINKS */
+
+.pharmacy-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.pharmacy-nav-links a {
+  color: #344b5e;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.25s ease;
+  position: relative;
+}
+
+.pharmacy-nav-links a:hover {
+  color: #087f78;
+}
+
+.pharmacy-nav-links a::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: #12b5a5;
+  border-radius: 10px;
+  transition: 0.25s ease;
+}
+
+.pharmacy-nav-links a:hover::after {
+  width: 100%;
+}
+
+/* NAV ACTIONS */
+
+.pharmacy-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-action,
+.nav-login,
+.nav-register {
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 11px 15px;
+  font-size: 13px;
+  font-weight: 750;
+  transition: 0.25s ease;
+}
+
+.nav-action {
+  color: #087f78;
+  background: #e9f7f5;
+}
+
+.nav-action:hover {
+  background: #d2efeb;
+  transform: translateY(-2px);
+}
+
+.cart-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cart-count {
+  background: #087f78;
+  color: white;
+  min-width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50px;
+  font-size: 11px;
+}
+
+.nav-login {
+  color: #087f78;
+  background: white;
+  border: 1px solid #087f78;
+}
+
+.nav-login:hover {
+  color: white;
+  background: #087f78;
+}
+
+.nav-register {
+  color: white;
+  background: linear-gradient(135deg, #087f78, #12b5a5);
+  box-shadow: 0 5px 12px rgba(8, 127, 120, 0.2);
+}
+
+.nav-register:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(8, 127, 120, 0.3);
+}
+
+.admin-button {
+  color: white;
+  background: #173b59;
+}
+
+/* HERO SECTION */
+
+.pharmacy-hero {
+  min-height: 530px;
+  padding: 80px 8%;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(5, 39, 48, 0.91) 0%,
+      rgba(5, 55, 62, 0.78) 48%,
+      rgba(5, 55, 62, 0.2) 100%
+    ),
+    url("https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1800&q=85");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 80% 40%,
+      rgba(18, 181, 165, 0.2),
+      transparent 40%
+    );
+  pointer-events: none;
+}
+
+.hero-content {
+  max-width: 650px;
+  position: relative;
+  z-index: 2;
+  animation: heroFadeIn 1s ease both;
+}
+
+.hero-label {
+  display: inline-block;
+  color: #b4fff0;
+  background: rgba(18, 181, 165, 0.18);
+  border: 1px solid rgba(180, 255, 240, 0.3);
+  border-radius: 50px;
+  padding: 10px 17px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+  margin-bottom: 25px;
+}
+
+.hero-content h1 {
+  color: white;
+  font-size: clamp(42px, 6vw, 72px);
+  line-height: 1.1;
+  letter-spacing: -2.5px;
+  font-weight: 850;
+  margin: 0 0 20px;
+}
+
+.hero-content h1 span {
+  display: block;
+  color: #61e0ce;
+}
+
+.hero-content p {
+  max-width: 550px;
+  color: #e0efef;
+  font-size: 16px;
+  line-height: 1.9;
+  margin-bottom: 30px;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.hero-shop-button,
+.hero-about-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 49px;
+  padding: 0 24px;
+  border-radius: 11px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  transition: 0.3s ease;
+}
+
+.hero-shop-button {
+  background: #12b5a5;
+  color: white;
+  box-shadow: 0 7px 20px rgba(18, 181, 165, 0.25);
+}
+
+.hero-shop-button:hover {
+  background: #07988b;
+  transform: translateY(-4px);
+}
+
+.hero-about-button {
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hero-about-button:hover {
+  background: white;
+  color: #087f78;
+}
+
+.hero-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 38px;
+  color: #e6f7f4;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.hero-benefits div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hero-benefits span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #12b5a5;
+  color: white;
+  font-weight: 900;
+}
+
+/* FLOATING CARD */
+
+.hero-floating-card {
+  position: absolute;
+  right: 8%;
+  bottom: 55px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  animation: floatingCard 3s ease-in-out infinite;
+}
+
+.floating-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: #e2f6f2;
+  border-radius: 12px;
+  font-size: 25px;
+}
+
+.hero-floating-card strong {
+  display: block;
+  color: #173b59;
+  font-size: 13px;
+}
+
+.hero-floating-card small {
+  display: block;
+  color: #70838c;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+/* ANIMATIONS */
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatingCard {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+  .pharmacy-navbar {
+    flex-wrap: wrap;
+  }
+
+  .pharmacy-nav-links {
+    gap: 18px;
+  }
+
+  .hero-floating-card {
+    right: 5%;
+  }
+}
+
+@media (max-width: 700px) {
+  .pharmacy-navbar {
+    padding: 14px 4%;
+    gap: 15px;
+  }
+
+  .pharmacy-brand strong {
+    font-size: 18px;
+  }
+
+  .pharmacy-nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    padding-top: 12px;
+    border-top: 1px solid #edf1f3;
+  }
+
+  .pharmacy-nav-actions {
+    gap: 6px;
+  }
+
+  .nav-action,
+  .nav-login,
+  .nav-register {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .cart-button span {
+    display: none;
+  }
+
+  .pharmacy-hero {
+    min-height: 570px;
+    padding: 65px 6%;
+    background-position: 65% center;
+  }
+
+  .hero-content h1 {
+    font-size: 46px;
+  }
+
+  .hero-content p {
+    font-size: 14px;
+  }
+
+  .hero-floating-card {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    align-self: flex-end;
+    margin-top: 35px;
+  }
+
+  .hero-benefits {
+    gap: 12px;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 420px) {
+  .pharmacy-brand small {
+    font-size: 8px;
+  }
+
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pharmacy-nav-links {
+    gap: 17px;
+  }
+
+  .hero-content h1 {
+    font-size: 39px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content,
+  .hero-floating-card {
+    animation: none !important;
+  }
+
+  .pharmacy-page * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

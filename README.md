@@ -24,7 +24,7 @@ A student project built with HTML, CSS, JavaScript, Node.js/Express and MySQL 8.
 6. Copy `.env.example` to `.env`.
 7. Edit `.env` and enter your own MySQL password. Change `JWT_SECRET` to a long random secret.
 8. Run `npm start`.
-9. Open `http://localhost:3000` in your browser.
+9. Open `http://10.232.95.15:3000` in your browser.
 
 ## Important first admin account setup
 Public registration deliberately creates customer accounts only. To create an administrator:
